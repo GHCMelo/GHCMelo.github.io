@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Fundações · Mapa GTA VI</title>
+<link rel="stylesheet" href="css/tokens.css"><style>
+body{margin:0;background:var(--bg-app);color:var(--text);font:var(--text-md)/var(--leading) var(--font);padding:var(--space-6)}
+h1{font-size:var(--text-xl);margin:0 0 var(--space-5)} h2{font-size:var(--text-lg);margin:var(--space-6) 0 var(--space-3)}
+.sw{display:flex;flex-wrap:wrap;gap:var(--space-3)} .s{width:150px;font-size:var(--text-xs);color:var(--text-muted)}
+.s i{display:block;height:48px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:var(--space-1)}
+table{border-collapse:collapse;font-size:var(--text-sm)} td,th{border:1px solid var(--border);padding:var(--space-2) var(--space-3);text-align:left;vertical-align:top}
+th{color:var(--text-muted);font-weight:var(--weight-regular)} .p{color:var(--text-muted);max-width:720px}
+</style></head><body>
+<h1>Fundações · Mapa GTA VI</h1>
+<h2>Cores (por papel)</h2><div class="sw" id="sw"></div>
+<h2>Tipografia</h2>
+<div style="font-size:var(--text-xl);font-weight:600">20 · Título do painel</div>
+<div style="font-size:var(--text-lg)">16 · Título do popup</div>
+<div style="font-size:var(--text-md)">14 · Texto padrão, nome da categoria</div>
+<div style="font-size:var(--text-sm);color:var(--text-muted)">13 · Grupo, legenda</div>
+<div style="font-size:var(--text-xs);color:var(--text-muted)">12 · Contadores 12/40</div>
+<h2>Espaço, raio, sombra, movimento</h2>
+<p class="p">Espaço em base 4: 4, 8, 12, 16, 24, 32. Raio: 6 (linhas, campos), 10 (popup, painéis), cheio (pílulas). Sombra 1: popup e botões flutuantes; sombra 2: diálogo e gaveta no celular. Movimento: 120 ms (hover, marcar), 200 ms (abrir painel).</p>
+<h2>Regras de interação</h2>
+<table><tr><th>Estado</th><th>Com borda (campo de busca, botões secundários)</th><th>Sem borda (linha de categoria)</th><th>Ação principal (Marcar como coletado)</th></tr>
+<tr><td>Hover</td><td>Só a borda escurece/clareia: --border-hover</td><td>Fundo --bg-hover</td><td>--accent-hover</td></tr>
+<tr><td>Pressionado</td><td>Borda --border-hover, fundo --bg-hover</td><td>Fundo --bg-raised</td><td>--accent-pressed</td></tr>
+<tr><td>Foco (teclado)</td><td colspan="3">Anel de 2px --focus-ring, só com :focus-visible</td></tr>
+<tr><td>Desabilitado</td><td colspan="3">Opacidade 40%, sem hover</td></tr>
+<tr><td>Carregando</td><td colspan="3">Mesmo tamanho, texto trocado por "Carregando…" em --text-muted</td></tr>
+<tr><td>Selecionado</td><td>Borda --accent</td><td>Fundo --bg-selected, ícone/contador em --accent; peso da fonte não muda</td><td>Vira "Coletado ✓" com fundo --accent-soft e texto --accent</td></tr></table>
+<h2>Como escrevemos</h2>
+<p class="p">Português do Brasil, frases curtas. Verbos nos botões ("Marcar", "Exportar backup"). Números como 12/40. Sem jargão técnico na tela.</p>
+<script>
+const names=['bg-app','bg-panel','bg-raised','bg-hover','bg-selected','text','text-muted','text-placeholder','border','border-hover','focus-ring','accent','accent-hover','accent-pressed','accent-soft','danger'];
+document.getElementById('sw').innerHTML=names.map(n=>`<div class="s"><i style="background:var(--${n})"></i>--${n}</div>`).join('');
+</script></body></html>

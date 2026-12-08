@@ -1,0 +1,56 @@
+/* Fundações · Mapa GTA VI. Todo valor de cor vive aqui, nomeado pelo papel. */
+:root {
+  /* Superfícies */
+  --bg-app: #111315;          /* fundo atrás do mapa */
+  --bg-panel: #181b1e;        /* painel lateral */
+  --bg-raised: #202428;       /* linhas, campos, popup */
+  --bg-hover: #262b30;        /* sem borda: hover */
+  --bg-selected: #1f2f27;     /* item/categoria selecionado */
+
+  /* Texto */
+  --text: #e7e9ea;
+  --text-muted: #9aa3aa;
+  --text-placeholder: #6b747b;
+  --text-on-accent: #0d1a13;
+
+  /* Bordas */
+  --border: #2c3237;
+  --border-hover: #444c53;
+  --focus-ring: #8fd3ae;
+
+  /* Acento único: progresso e marcados */
+  --accent: #5fbf8a;
+  --accent-hover: #74cc9b;
+  --accent-pressed: #4fa877;
+  --accent-soft: rgba(95, 191, 138, 0.16);
+
+  --danger: #e2766b;
+
+  /* Mapa e sobreposições */
+  --map-water: #549cb4;       /* fundo fora da imagem do mapa (mar) */
+  --overlay: rgba(0, 0, 0, 0.55);
+  --bg-attrib: rgba(17, 19, 21, 0.7);
+
+  /* Tipografia (fonte do sistema) */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 12px; --text-sm: 13px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px;
+  --leading: 1.4;
+  --weight-regular: 400; --weight-strong: 600;
+
+  /* Espaço (base 4) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+
+  /* Raio */
+  --radius-sm: 6px; --radius-md: 10px; --radius-full: 999px;
+
+  /* Sombras: só no que flutua */
+  --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.35);   /* popup, botão flutuante */
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.5);   /* diálogo, gaveta no celular */
+
+  /* Layout */
+  --panel-width: 340px;
+  --drawer-max-height: 70vh;
+
+  /* Movimento */
+  --motion-fast: 120ms; --motion-base: 200ms;
+}
