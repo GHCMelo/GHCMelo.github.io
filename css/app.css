@@ -217,6 +217,11 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
   .pop { width: calc(100vw - 80px); }
 }
 
+/* iOS amplia a tela ao focar campos com texto abaixo de 16px: em telas de toque o campo usa 16px */
+@media (max-width: 767px), (pointer: coarse) {
+  .field, .field.field-search { font-size: var(--text-lg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
