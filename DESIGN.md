@@ -35,6 +35,8 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - 2026-12-08: Estados do cartão: nada coletado vira "Começando agora" com as maiores coleções; 100% vira "Leonida completa!"; títulos diminuem para caber.
 - 2026-12-08: O cartão sempre mostra as Cartas colecionáveis na primeira linha, somando os 18 conjuntos (482 cartas), a pedido da pessoa; as outras 3 linhas são as categorias com mais progresso.
 - 2026-12-08: Imagem do mapa só até o zoom 15 (49 MB). Zooms 16 e 17 ampliam a imagem do 15, porque passariam do limite do GitHub Pages.
+- 2026-12-08: Cartão refeito (opção C, escolhida pela pessoa): fundo sólido roxo escuro e um pedaço real do mapa de Vice City bem apagado, sumindo do topo até o meio, no lugar do pôr do sol que cortava a lista. Lista sem caixa, barras em rosa, amarelo só no link, faixa do link encostada embaixo. Por quê: legibilidade e o link como único destaque.
+- 2026-12-08: Ícone das cartas colecionáveis em amarelo (branco do ícone tingido de #ffd23f, contorno preto mantido), como no jogo. Vale no mapa, no painel e no cartão.
 
 ## Open questions
 - Cor de acento verde e fonte do sistema (assumed).

@@ -32,18 +32,16 @@
   --bg-attrib: rgba(17, 19, 21, 0.7);
 
   /* Cartão de compartilhamento (só na imagem gerada): pôr do sol de Vice City */
-  --card-sky-top: #2a0f4f;
-  --card-sky-mid: #c2306f;
-  --card-sky-low: #ff8a3d;
-  --card-sun-top: #ffd25e;
-  --card-sun-bottom: #ff5e7e;
-  --card-sea-top: #0f5f73;
-  --card-sea-bottom: #062a3a;
+  --card-bg: #170b2e;
+  --card-raised: #231340;
+  --card-map-tint: #c2306f;
+  --card-fade-top: rgba(23, 11, 46, 0.15);
+  --card-fade-mid: rgba(23, 11, 46, 0.6);
   --card-text: #ffffff;
   --card-text-soft: rgba(255, 255, 255, 0.82);
-  --card-panel: rgba(10, 6, 30, 0.42);
-  --card-bar-bg: rgba(255, 255, 255, 0.22);
-  --card-bar: #ffd25e;
+  --card-bar-bg: #231340;
+  --card-bar: #ff7aa8;
+  --card-link: #ffd25e;
 
   /* Tipografia (fonte do sistema) */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
