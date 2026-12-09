@@ -45,3 +45,4 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - Muitas linhas verdes no painel quando todas as categorias coletáveis estão visíveis. Vale um estado selecionado mais discreto?
 - Incluir a camada de mapa noturno? Seriam mais uns 45 MB.
 - 2026-12-08 — Favicon: pino de mapa amarelo (`--card-link`) sobre o roxo do cartão (`--card-bg`), em favicon.ico (16/32/48), PNG 32, apple-touch-icon 180 e icon-512. Por quê: o site não tinha ícone; usa as mesmas cores do cartão e da theme-color.
+- 2026-12-09 — Cartão de progresso: lista fixa com quatro grupos (Exploração, Cartas colecionáveis, Acrobacias, Waink), barras de cantos retos, sem o título "Mais avançadas" e sem a linha "X categorias completas". Por quê: pedido do dono; a lista fica igual para todos e mais fácil de comparar.

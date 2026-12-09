@@ -29,16 +29,6 @@ window.ShareCard = (() => {
     ctx.font = font(weight, min);
   }
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  }
-
   // Fundo sólido com um pedaço real do mapa, bem apagado, sumindo do topo até o meio.
   async function background(ctx) {
     const base = css("--card-bg");
@@ -64,7 +54,7 @@ window.ShareCard = (() => {
     ctx.fillRect(0, 0, W, fadeEnd + 2);
   }
 
-  // stats: { got, total, completeCats, top: [{name, icon, got, total}], state: "zero"|"some"|"done" }
+  // stats: { got, total, top: [{name, icon, got, total}], state: "zero"|"some"|"done" }
   async function render(stats, t, fmt) {
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
@@ -96,18 +86,15 @@ window.ShareCard = (() => {
       const line = stats.state === "done" ? t("cardDoneTitle") : t("cardCollected", { got: fmt(stats.got), total: fmt(stats.total) });
       fitFont(ctx, line, 600, 46, W - PAD * 2, 32);
       ctx.fillText(stats.state === "done" ? t("cardDoneTitle") : t("cardCollected", { got: fmt(stats.got), total: fmt(stats.total) }), PAD, y + 104);
-      ctx.fillStyle = soft;
-      ctx.font = font(500, 36);
-      const sub = stats.state === "done" ? t("cardCollected", { got: fmt(stats.got), total: fmt(stats.total) })
-        : stats.completeCats ? t("cardCompleteCats", { n: fmt(stats.completeCats) }) : t("cardStartedCats", { n: fmt(stats.startedCats) });
-      ctx.fillText(sub, PAD, y + 156);
+      if (stats.state === "done") {
+        ctx.fillStyle = soft;
+        ctx.font = font(500, 36);
+        ctx.fillText(t("cardCollected", { got: fmt(stats.got), total: fmt(stats.total) }), PAD, y + 156);
+      }
     }
 
-    // Lista de categorias direto sobre o fundo sólido
-    const px = PAD, py = 700, pw = W - PAD * 2, rowH = 96;
-    ctx.fillStyle = soft;
-    ctx.font = font(700, 28);
-    ctx.fillText(t(stats.state === "zero" ? "cardBiggest" : "cardTop").toUpperCase(), px, py);
+    // Os quatro grupos direto sobre o fundo sólido
+    const px = PAD, py = 650, pw = W - PAD * 2, rowH = 112;
     const icons = await Promise.all(stats.top.map((c) => loadImage(`images/icons/${c.icon}.png`)));
     stats.top.forEach((c, i) => {
       const ry = py + 36 + i * rowH;
@@ -122,10 +109,10 @@ window.ShareCard = (() => {
       ctx.fillText(fit(ctx, c.name, pw - 76 - cw - 32), px + 76, ry + 40);
       const bx = px + 76, bw = pw - 76, by = ry + 60;
       ctx.fillStyle = css("--card-bar-bg");
-      roundRect(ctx, bx, by, bw, 12, 6); ctx.fill();
+      ctx.fillRect(bx, by, bw, 12);
       if (c.got) {
         ctx.fillStyle = css("--card-bar");
-        roundRect(ctx, bx, by, Math.max(12, (bw * c.got) / c.total), 12, 6); ctx.fill();
+        ctx.fillRect(bx, by, Math.max(6, (bw * c.got) / c.total), 12);
       }
     });
 

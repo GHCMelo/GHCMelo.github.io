@@ -396,6 +396,7 @@
 
   // ---------- Compartilhar ----------
   let shareBlob = null;
+  const CARD_GROUPS = ["exploration", "collectible_cards", "stunts", "waink_locations"];
   function shareStats() {
     const cats = data.categories.filter((c) => c.c).map((c) => {
       const got = c.m.reduce((n, m) => n + (collected.has(m[0]) ? 1 : 0), 0);
@@ -403,23 +404,20 @@
     });
     const got = cats.reduce((n, c) => n + c.got, 0), total = cats.reduce((n, c) => n + c.total, 0);
     const state = got === 0 ? "zero" : got === total ? "done" : "some";
-    // Cartas colecionáveis sempre aparecem, somadas numa linha só, no topo da lista.
-    const cardSets = cats.filter((c) => c.group === "collectible_cards");
-    const cardsRow = cardSets.length ? {
-      name: data.groups.find((g) => g.k === "collectible_cards")?.n || "Cartas colecionáveis",
-      icon: cardSets[0].icon,
-      got: cardSets.reduce((n, c) => n + c.got, 0),
-      total: cardSets.reduce((n, c) => n + c.total, 0),
-    } : null;
-    const others = cats.filter((c) => c.group !== "collectible_cards");
-    const slots = cardsRow ? 3 : 4;
-    const bySize = [...others].sort((a, b) => b.total - a.total);
-    let top = state === "some"
-      ? others.filter((c) => c.got).sort((a, b) => b.got / b.total - a.got / a.total || b.got - a.got).slice(0, slots)
-      : bySize.slice(0, slots);
-    if (top.length < slots) top = [...top, ...bySize.filter((c) => !top.includes(c))].slice(0, slots);
-    if (cardsRow) top = [cardsRow, ...top];
-    return { got, total, state, top, completeCats: cats.filter((c) => c.got === c.total).length, startedCats: cats.filter((c) => c.got).length };
+    // Sempre os mesmos quatro grupos, nesta ordem, cada um somado numa linha.
+    // Ícone: o da maior categoria do grupo (nas cartas, o ícone amarelo das cartas).
+    const top = CARD_GROUPS.map((k) => {
+      const cs = cats.filter((c) => c.group === k);
+      if (!cs.length) return null;
+      const biggest = [...cs].sort((x, y) => y.total - x.total)[0];
+      return {
+        name: data.groups.find((g) => g.k === k)?.n || k,
+        icon: biggest.icon,
+        got: cs.reduce((n, c) => n + c.got, 0),
+        total: cs.reduce((n, c) => n + c.total, 0),
+      };
+    }).filter(Boolean);
+    return { got, total, state, top };
   }
 
   async function makeCard() {
