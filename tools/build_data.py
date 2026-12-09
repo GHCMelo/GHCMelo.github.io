@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Baixa os dados abertos do GTA VI Map (jeanropke) e gera data/map.json.
+"""Baixa os arquivos de dados (JSON) da fonte e gera data/map.json.
 
-Uso: python3 tools/build_data.py
-Os dados podem ser reutilizados, conforme a seção "Use of data and source code" do site original.
-Este script só lê os arquivos de dados (JSON); nenhum código do site original é copiado.
+Uso: python3 tools/build_data.py <URL da fonte dos dados>
+   ou: MAP_DATA_SOURCE=<URL> python3 tools/build_data.py
 """
-import json, math, urllib.request
+import json, math, os, sys, urllib.request
 from pathlib import Path
 
-SOURCE = "https://jeanropke.github.io/GTAVIMap/"
+SOURCE = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MAP_DATA_SOURCE", "")).rstrip("/") + "/"
+if SOURCE == "/":
+    sys.exit(__doc__)
 OUT = Path(__file__).resolve().parent.parent / "data" / "map.json"
 
 GROUPS = {  # rótulos próprios, em ordem de exibição
@@ -97,7 +98,7 @@ def main():
         total += len(c["m"])
         collectible += len(c["m"]) if c["c"] else 0
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"source": SOURCE, "groups": groups, "categories": cats}, ensure_ascii=False, separators=(",", ":")))
+    OUT.write_text(json.dumps({"groups": groups, "categories": cats}, ensure_ascii=False, separators=(",", ":")))
     print(f"{len(cats)} categorias, {total} marcadores, {collectible} coletáveis -> {OUT}")
 
 

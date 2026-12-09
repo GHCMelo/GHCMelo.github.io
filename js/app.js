@@ -274,13 +274,13 @@
     refreshCounts();
   }
 
-  // ---------- Backup (mesmo formato do GTA VI Map) ----------
+  // ---------- Backup ----------
   $("export").onclick = () => {
     const backup = { version: 1, exportedAt: new Date().toISOString(), storage: { collected: [...collected] } };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `gta-vi-map-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+    a.download = `mapa-gta6-backup-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -303,7 +303,7 @@
       $("import-summary").textContent = `O backup tem ${itens(pending.size)}, ${fmt(here)} deles coletáveis deste mapa. Isso substitui o progresso atual (${itens(collected.size)}).`;
     } catch {
       $("import-summary").textContent = "";
-      $("import-error").textContent = "Esse arquivo não é um backup válido. Exporte de novo em Settings no GTA VI Map ou neste mapa.";
+      $("import-error").textContent = "Esse arquivo não é um backup válido. Exporte o backup de novo e tente outra vez.";
       $("import-error").hidden = false;
       $("import-confirm").hidden = true;
     }
