@@ -38,6 +38,7 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - 2026-12-08: Cartão refeito (opção C, escolhida pela pessoa): fundo sólido roxo escuro e um pedaço real do mapa de Vice City bem apagado, sumindo do topo até o meio, no lugar do pôr do sol que cortava a lista. Lista sem caixa, barras em rosa, amarelo só no link, faixa do link encostada embaixo. Por quê: legibilidade e o link como único destaque.
 - 2026-12-08: Ícone das cartas colecionáveis em amarelo (branco do ícone tingido de #ffd23f, contorno preto mantido), como no jogo. Vale no mapa, no painel e no cartão.
 - 2026-12-08: Contagem de visitas com GoatCounter (mapa-gta6.goatcounter.com), sem cookies, para não precisar de aviso de consentimento.
+- 2026-12-08: SEO (auditoria claude-seo, nota 43): título e descrição longos, canonical, Open Graph com images/og.png no estilo do cartão, JSON-LD WebApplication, robots.txt, sitemap.xml e um diálogo "Sobre o mapa" com texto e perguntas no HTML. Por quê: o conteúdo só existia depois do JavaScript e os links compartilhados saíam sem prévia.
 
 ## Open questions
 - Cor de acento verde e fonte do sistema (assumed).

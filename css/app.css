@@ -39,6 +39,13 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 /* Compartilhar */
 .dialog-share { width: min(480px, calc(100vw - 32px)); padding: var(--space-4); }
 .share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+/* Sobre o mapa */
+.dialog.dialog-about { width: min(520px, calc(100vw - 32px)); max-height: min(640px, calc(100vh - 32px)); padding: var(--space-4); display: none; flex-direction: column; }
+.dialog.dialog-about[open] { display: flex; }
+.about-body { overflow-y: auto; font-size: var(--text-md); line-height: 1.5; color: var(--text-muted); }
+.dialog-about .about-body p { margin: 0 0 var(--space-3); font-size: var(--text-md); }
+.about-body h3 { font-size: var(--text-md); font-weight: 600; color: var(--text); margin: var(--space-4) 0 var(--space-1); }
+.about-btn { font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 2px; }
 .share-preview {
   aspect-ratio: 4 / 5; width: 100%; max-height: 62vh; margin: 0 auto;
   display: flex; align-items: center; justify-content: center;

@@ -3,8 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mapa GTA VI</title>
-  <meta name="description" content="Mapa interativo de fã do GTA VI para marcar coletáveis.">
+  <title>Mapa GTA VI: todos os coletáveis de Leonida, grátis | GTA 6</title>
+  <meta name="description" content="Mapa interativo grátis do GTA 6 com 2.469 coletáveis: 482 cartas colecionáveis, flamingos, dobrões, relógios e mais. Marque o que já pegou e salve o progresso.">
+  <link rel="canonical" href="https://ghcmelo.github.io/">
+  <meta name="theme-color" content="#170b2e">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mapa GTA VI">
+  <meta property="og:url" content="https://ghcmelo.github.io/">
+  <meta property="og:title" content="Mapa GTA VI: todos os coletáveis de Leonida">
+  <meta property="og:description" content="Mapa interativo grátis com 2.469 coletáveis. Marque o que já pegou e compartilhe seu progresso.">
+  <meta property="og:image" content="https://ghcmelo.github.io/images/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mapa GTA VI: mapa de Vice City com o endereço ghcmelo.github.io">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Mapa GTA VI",
+    "alternateName": "GTA VI Map",
+    "url": "https://ghcmelo.github.io/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["pt-BR", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+    "about": { "@type": "VideoGame", "name": "Grand Theft Auto VI" },
+    "description": "Mapa interativo de fã do GTA VI para marcar os 2.469 coletáveis de Leonida."
+  }
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
@@ -57,7 +87,7 @@
         <button class="btn" id="import" type="button" data-i18n="importBackup">Importar backup</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
-      <p class="credit" data-i18n="credit">Imagens do mapa e ícones: Rockstar Games. Projeto de fã, sem vínculo com a Rockstar.</p>
+      <p class="credit"><span data-i18n="credit">Imagens do mapa e ícones: Rockstar Games. Projeto de fã, sem vínculo com a Rockstar.</span> <button class="link-btn about-btn" id="about-open" type="button" data-i18n="aboutOpen">Sobre o mapa</button></p>
     </footer>
   </aside>
 
@@ -93,6 +123,24 @@
       <button class="btn btn-primary" id="share-native" type="button" data-i18n="share" hidden>Compartilhar</button>
       <button class="btn" id="share-download" type="button" data-i18n="downloadImage">Baixar imagem</button>
       <button class="btn" id="share-copy" type="button" data-i18n="copyLink">Copiar link</button>
+    </div>
+  </dialog>
+
+  <dialog class="dialog dialog-about" id="about-dialog" aria-labelledby="about-title">
+    <div class="share-head">
+      <h2 id="about-title" data-i18n="aboutTitle">Sobre o mapa</h2>
+      <button class="icon-btn" id="about-close" type="button" aria-label="Fechar" data-i18n-label="close">✕</button>
+    </div>
+    <div class="about-body">
+      <p data-i18n="aboutIntro">Mapa interativo grátis do GTA VI com 16.434 marcadores em 572 categorias. Entre eles estão os 2.469 coletáveis de Leonida: as 482 cartas colecionáveis das 18 coleções, 312 meteoritos, 125 flamingos de cocaína, 99 dobrões, 39 relógios de luxo e muito mais.</p>
+      <h3 data-i18n="aboutQ1">Como marco o que já peguei?</h3>
+      <p data-i18n="aboutA1">Clique num marcador no mapa e depois em “Marcar como coletado”. A barra no topo do painel mostra quanto falta para os 100%.</p>
+      <h3 data-i18n="aboutQ2">Meu progresso fica salvo?</h3>
+      <p data-i18n="aboutA2">Sim, no próprio navegador, sem cadastro. Para levar para outro aparelho, use “Exportar backup” e depois “Importar backup” no outro.</p>
+      <h3 data-i18n="aboutQ3">Dá para mostrar meu progresso para os amigos?</h3>
+      <p data-i18n="aboutA3">Sim. “Compartilhar progresso” gera uma imagem com a sua porcentagem e as coleções mais avançadas, pronta para postar.</p>
+      <h3 data-i18n="aboutQ4">Este mapa é oficial?</h3>
+      <p data-i18n="aboutA4">Não. É um projeto de fã, sem vínculo com a Rockstar Games, que é dona das imagens do mapa e dos ícones.</p>
     </div>
   </dialog>
 

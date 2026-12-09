@@ -436,6 +436,11 @@
     makeCard();
   };
   $("share-close").onclick = () => $("share-dialog").close();
+
+  // Sobre o mapa: texto fixo no HTML (também lido pelos buscadores).
+  $("about-open").onclick = () => $("about-dialog").showModal();
+  $("about-close").onclick = () => $("about-dialog").close();
+  $("about-dialog").addEventListener("click", (e) => { if (e.target === $("about-dialog")) $("about-dialog").close(); });
   $("share-dialog").addEventListener("click", (e) => { if (e.target === $("share-dialog")) $("share-dialog").close(); });
   $("share-retry").onclick = makeCard;
   $("share-download").onclick = () => {

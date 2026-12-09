@@ -5,7 +5,19 @@ window.I18N = (() => {
   const STR = {
     pt: {
       title: "Mapa GTA VI",
-      description: "Mapa interativo de fã do GTA VI para marcar coletáveis.",
+      pageTitle: "Mapa GTA VI: todos os coletáveis de Leonida, grátis | GTA 6",
+      description: "Mapa interativo grátis do GTA 6 com 2.469 coletáveis: 482 cartas colecionáveis, flamingos, dobrões, relógios e mais. Marque o que já pegou e salve o progresso.",
+      aboutOpen: "Sobre o mapa",
+      aboutTitle: "Sobre o mapa",
+      aboutIntro: "Mapa interativo grátis do GTA VI com 16.434 marcadores em 572 categorias. Entre eles estão os 2.469 coletáveis de Leonida: as 482 cartas colecionáveis das 18 coleções, 312 meteoritos, 125 flamingos de cocaína, 99 dobrões, 39 relógios de luxo e muito mais.",
+      aboutQ1: "Como marco o que já peguei?",
+      aboutA1: "Clique num marcador no mapa e depois em “Marcar como coletado”. A barra no topo do painel mostra quanto falta para os 100%.",
+      aboutQ2: "Meu progresso fica salvo?",
+      aboutA2: "Sim, no próprio navegador, sem cadastro. Para levar para outro aparelho, use “Exportar backup” e depois “Importar backup” no outro.",
+      aboutQ3: "Dá para mostrar meu progresso para os amigos?",
+      aboutA3: "Sim. “Compartilhar progresso” gera uma imagem com a sua porcentagem e as coleções mais avançadas, pronta para postar.",
+      aboutQ4: "Este mapa é oficial?",
+      aboutA4: "Não. É um projeto de fã, sem vínculo com a Rockstar Games, que é dona das imagens do mapa e dos ícones.",
       language: "Idioma",
       categories: "Categorias",
       closeCategories: "Fechar categorias",
@@ -64,7 +76,19 @@ window.I18N = (() => {
     },
     en: {
       title: "GTA VI Map",
-      description: "Fan-made interactive GTA VI map for tracking collectibles.",
+      pageTitle: "GTA 6 Map: every Leonida collectible, free | GTA VI",
+      description: "Free interactive GTA 6 map with 2,469 collectibles: 482 collectible cards, flamingos, doubloons, watches and more. Mark what you found and keep your progress.",
+      aboutOpen: "About this map",
+      aboutTitle: "About this map",
+      aboutIntro: "A free interactive GTA VI map with 16,434 markers in 572 categories. They include all 2,469 Leonida collectibles: the 482 collectible cards in 18 sets, 312 meteorites, 125 cocaine flamingos, 99 doubloons, 39 luxury watches and much more.",
+      aboutQ1: "How do I mark what I found?",
+      aboutA1: "Click a marker on the map, then “Mark as collected”. The bar at the top of the panel shows how far you are from 100%.",
+      aboutQ2: "Is my progress saved?",
+      aboutA2: "Yes, in your browser, with no account. To move it to another device, use “Export backup”, then “Import backup” on the other one.",
+      aboutQ3: "Can I show my progress to friends?",
+      aboutA3: "Yes. “Share progress” makes an image with your percentage and top collections, ready to post.",
+      aboutQ4: "Is this an official map?",
+      aboutA4: "No. It's a fan project, not affiliated with Rockstar Games, who own the map imagery and icons.",
       language: "Language",
       categories: "Categories",
       closeCategories: "Close categories",
@@ -133,7 +157,7 @@ window.I18N = (() => {
 
   function apply() {
     document.documentElement.lang = locale;
-    document.title = t("title");
+    document.title = t("pageTitle");
     document.querySelector('meta[name="description"]')?.setAttribute("content", t("description"));
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
     for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
