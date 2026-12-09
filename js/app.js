@@ -188,7 +188,23 @@
     searchTimer = setTimeout(() => { if (data) { renderList(); applyFilter(); } }, 150);
   });
   $("hide-collected").checked = hideCollected;
-  $("hide-collected").addEventListener("change", (e) => { hideCollected = e.target.checked; save(STORE.hideCollected, hideCollected); applyFilter(); });
+  const filterDot = () => { $("filter-dot").hidden = !hideCollected; };
+  filterDot();
+  $("hide-collected").addEventListener("change", (e) => { hideCollected = e.target.checked; save(STORE.hideCollected, hideCollected); filterDot(); applyFilter(); });
+
+  // Menu de filtros (ícone ao lado da busca)
+  const filterBtn = $("filter-open"), filterMenu = $("filter-menu");
+  const setFilterMenu = (open) => { filterMenu.hidden = !open; filterBtn.setAttribute("aria-expanded", open); };
+  filterBtn.onclick = () => setFilterMenu(filterMenu.hidden);
+  filterMenu.addEventListener("click", (e) => { if (e.target.closest(".menu-item")) setFilterMenu(false); });
+  document.addEventListener("click", (e) => { if (!filterMenu.hidden && !e.target.closest("#filter-menu, #filter-open")) setFilterMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !filterMenu.hidden) { setFilterMenu(false); filterBtn.focus(); return; }
+    // Atalho "/": vai para a busca, a menos que já se esteja digitando em algum campo
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest("input, textarea, select, [contenteditable]")) {
+      e.preventDefault(); document.body.classList.add("panel-open"); $("search").focus();
+    }
+  });
   $("show-collectibles").onclick = () => { visible = new Set(data.categories.filter((c) => c.c).map((c) => c.k)); save(STORE.visible, [...visible]); renderList(); applyFilter(); };
   $("hide-all").onclick = () => { visible = new Set(); save(STORE.visible, []); renderList(); applyFilter(); };
   $("open-panel").onclick = () => document.body.classList.add("panel-open");

@@ -29,6 +29,7 @@ window.I18N = (() => {
       hideCollected: "Esconder coletados",
       showCollectibles: "Mostrar só coletáveis",
       hideAll: "Esconder tudo",
+      filters: "Filtros",
       loadingData: "Carregando dados…",
       exportBackup: "Exportar backup",
       importBackup: "Importar backup",
@@ -96,6 +97,7 @@ window.I18N = (() => {
       hideCollected: "Hide collected",
       showCollectibles: "Show collectibles only",
       hideAll: "Hide all",
+      filters: "Filters",
       loadingData: "Loading data…",
       exportBackup: "Export backup",
       importBackup: "Import backup",
@@ -154,6 +156,7 @@ window.I18N = (() => {
     for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
     for (const el of document.querySelectorAll("[data-i18n-placeholder]")) el.placeholder = t(el.dataset.i18nPlaceholder);
     for (const el of document.querySelectorAll("[data-i18n-label]")) el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+    for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.dataset.i18nTitle);
     for (const b of document.querySelectorAll("[data-lang]")) {
       b.setAttribute("aria-pressed", b.dataset.lang === lang);
       b.onclick = () => {
