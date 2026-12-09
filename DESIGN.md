@@ -18,7 +18,7 @@ Sem logo nem marca. Fundo grafite quase preto, superfícies um pouco mais claras
 - Mapa de coletáveis de referência: pegar a organização geral, com painel de categorias ao lado e mapa ocupando o resto, contadores por categoria e marcar no popup. Evitar os anúncios, a densidade de opções de debug e copiar o visual dele.
 
 ## Constraints
-Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema escuro. Contraste WCAG AA no texto. Movimento só onde ajuda (abrir painel, voar até um item). Sem anúncios nem rastreamento.
+Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema escuro. Contraste WCAG AA no texto. Movimento só onde ajuda (abrir painel, voar até um item). Anúncios do AdSense permitidos, sem cobrir o mapa nem o painel de categorias.
 
 ## Decisions log
 - 2026-12-08: Tema escuro e discreto, escolhido pela pessoa.
@@ -27,6 +27,7 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - 2026-12-08: Categorias coletáveis visíveis por padrão; veículos (mais de 400 categorias) num grupo recolhido, para não poluir o mapa.
 - 2026-12-08: Marcados ficam com 35% de opacidade, com opção de escondê-los; o acento verde marca só progresso e itens coletados.
 - 2026-12-08: O backup guarda também chaves que este mapa não mostra, para o arquivo voltar inteiro.
+- 2026-12-08: Código do AdSense adicionado para verificar o site (o briefing dizia "sem anúncios"; mudou por decisão da pessoa).
 - 2026-12-08: Imagem do mapa só até o zoom 15 (49 MB). Zooms 16 e 17 ampliam a imagem do 15, porque passariam do limite do GitHub Pages.
 
 ## Open questions
