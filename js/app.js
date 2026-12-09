@@ -197,7 +197,21 @@
   // ---------- Mapa ----------
   const protocol = new pmtiles.Protocol();
   maplibregl.addProtocol("pmtiles", protocol.tile);
-  const tilesUrl = new URL("tiles/day.pmtiles", document.baseURI).href;
+  // Imagens do mapa: vários arquivos PMTiles, cada um com uma faixa de zoom e uma tira do mapa.
+  // TILE_BASE pode apontar para outro servidor (ex.: Cloudflare Pages); vazio = pasta tiles/ deste site.
+  const TILE_BASE = new URL(window.TILE_BASE || "tiles/", document.baseURI).href;
+  const TILE_FILES = window.TILE_FILES || [{ file: "day.pmtiles", minzoom: 8, maxzoom: 15, bounds: BOUNDS.flat() }];
+  const tileSources = {}, tileLayers = [];
+  for (const [i, f] of TILE_FILES.entries()) {
+    const id = `tiles${i}`;
+    // tiles (e não url) evita baixar o índice de cada arquivo antes de precisar dele.
+    tileSources[id] = { type: "raster", tiles: [`pmtiles://${TILE_BASE}${f.file}/{z}/{x}/{y}`], tileSize: 256, minzoom: f.minzoom, maxzoom: f.maxzoom, bounds: f.bounds,
+      attribution: i === 0 ? t("mapAttribution") : undefined };
+    // A camada de baixo fica sempre visível como reserva enquanto as mais nítidas carregam.
+    const layer = { id, type: "raster", source: id, paint: { "raster-fade-duration": 150 } };
+    if (i > 0) { layer.minzoom = f.minzoom; layer.maxzoom = Math.min(24, f.maxzoom + 2); }
+    tileLayers.push(layer);
+  }
   const view = load(STORE.view, null);
 
   map = new maplibregl.Map({
@@ -205,11 +219,11 @@
     style: {
       version: 8,
       sources: {
-        base: { type: "raster", url: `pmtiles://${tilesUrl}`, tileSize: 256, minzoom: 8, maxzoom: 15, bounds: BOUNDS.flat(), attribution: t("mapAttribution") },
+        ...tileSources,
       },
       layers: [
         { id: "bg", type: "background", paint: { "background-color": getComputedStyle(document.documentElement).getPropertyValue("--map-water").trim() || "black" } },
-        { id: "base", type: "raster", source: "base" },
+        ...tileLayers,
       ],
     },
     center: view?.center || [-0.66138746088336, 0.41644054243316],
@@ -222,7 +236,7 @@
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
   map.on("moveend", () => save(STORE.view, { center: map.getCenter().toArray(), zoom: map.getZoom() }));
-  map.on("error", (e) => { if (e.sourceId === "base") notice(t("mapImageFailed")); });
+  map.on("error", (e) => { if (e.sourceId?.startsWith("tiles")) notice(t("mapImageFailed")); });
 
   const notice = (t) => { $("map-notice").textContent = t; $("map-notice").hidden = !t; };
   notice(t("loadingMarkers"));
