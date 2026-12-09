@@ -33,6 +33,7 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - 2026-12-08: Cartão para compartilhar (estilo Wrapped): botão discreto sob o progresso, popup com prévia, Compartilhar (celular), Baixar imagem e Copiar link. Imagem 4:5 (1080×1350), para ocupar mais espaço no feed do Facebook e do Reddit, com o link ghcmelo.github.io em destaque para divulgar o site.
 - 2026-12-08: Só o cartão usa o visual pôr do sol de Vice City (tokens --card-*), escolhido pela pessoa para chamar atenção no feed; o site continua escuro e discreto.
 - 2026-12-08: Estados do cartão: nada coletado vira "Começando agora" com as maiores coleções; 100% vira "Leonida completa!"; títulos diminuem para caber.
+- 2026-12-08: O cartão sempre mostra as Cartas colecionáveis na primeira linha, somando os 18 conjuntos (482 cartas), a pedido da pessoa; as outras 3 linhas são as categorias com mais progresso.
 - 2026-12-08: Imagem do mapa só até o zoom 15 (49 MB). Zooms 16 e 17 ampliam a imagem do 15, porque passariam do limite do GitHub Pages.
 
 ## Open questions

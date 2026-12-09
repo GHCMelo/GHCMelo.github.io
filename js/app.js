@@ -385,15 +385,26 @@
   function shareStats() {
     const cats = data.categories.filter((c) => c.c).map((c) => {
       const got = c.m.reduce((n, m) => n + (collected.has(m[0]) ? 1 : 0), 0);
-      return { name: c.n, icon: c.i, got, total: c.m.length };
+      return { name: c.n, icon: c.i, group: c.g, got, total: c.m.length };
     });
     const got = cats.reduce((n, c) => n + c.got, 0), total = cats.reduce((n, c) => n + c.total, 0);
     const state = got === 0 ? "zero" : got === total ? "done" : "some";
-    const bySize = [...cats].sort((a, b) => b.total - a.total);
+    // Cartas colecionáveis sempre aparecem, somadas numa linha só, no topo da lista.
+    const cardSets = cats.filter((c) => c.group === "collectible_cards");
+    const cardsRow = cardSets.length ? {
+      name: data.groups.find((g) => g.k === "collectible_cards")?.n || "Cartas colecionáveis",
+      icon: cardSets[0].icon,
+      got: cardSets.reduce((n, c) => n + c.got, 0),
+      total: cardSets.reduce((n, c) => n + c.total, 0),
+    } : null;
+    const others = cats.filter((c) => c.group !== "collectible_cards");
+    const slots = cardsRow ? 3 : 4;
+    const bySize = [...others].sort((a, b) => b.total - a.total);
     let top = state === "some"
-      ? cats.filter((c) => c.got).sort((a, b) => b.got / b.total - a.got / a.total || b.got - a.got).slice(0, 4)
-      : bySize.slice(0, 4);
-    if (top.length < 4) top = [...top, ...bySize.filter((c) => !top.includes(c))].slice(0, 4);
+      ? others.filter((c) => c.got).sort((a, b) => b.got / b.total - a.got / a.total || b.got - a.got).slice(0, slots)
+      : bySize.slice(0, slots);
+    if (top.length < slots) top = [...top, ...bySize.filter((c) => !top.includes(c))].slice(0, slots);
+    if (cardsRow) top = [cardsRow, ...top];
     return { got, total, state, top, completeCats: cats.filter((c) => c.got === c.total).length, startedCats: cats.filter((c) => c.got).length };
   }
 
