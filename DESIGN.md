@@ -46,3 +46,4 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - Incluir a camada de mapa noturno? Seriam mais uns 45 MB.
 - 2026-12-08 — Favicon: pino de mapa amarelo (`--card-link`) sobre o roxo do cartão (`--card-bg`), em favicon.ico (16/32/48), PNG 32, apple-touch-icon 180 e icon-512. Por quê: o site não tinha ícone; usa as mesmas cores do cartão e da theme-color.
 - 2026-12-09 — Cartão de progresso: lista fixa com quatro grupos (Exploração, Cartas colecionáveis, Acrobacias, Waink), barras de cantos retos, sem o título "Mais avançadas" e sem a linha "X categorias completas". Por quê: pedido do dono; a lista fica igual para todos e mais fácil de comparar.
+- 2026-12-09 — Cantos retos em todo o sistema: `--radius-sm`, `--radius-md` e `--radius-full` agora valem 0 (botões, campos, popup, diálogo, barra de progresso, controles do mapa). Por quê: o GTA usa cantos retos em caixas de diálogo e menus; os tokens continuam, para voltar atrás num lugar só.

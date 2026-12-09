@@ -53,7 +53,8 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
 
   /* Raio */
-  --radius-sm: 6px; --radius-md: 10px; --radius-full: 999px;
+  /* Cantos retos, como as caixas e menus do jogo. Os tokens ficam para poder voltar atrás num lugar só. */
+  --radius-sm: 0; --radius-md: 0; --radius-full: 0;
 
   /* Sombras: só no que flutua */
   --shadow-1: 0 4px 12px rgba(0, 0, 0, 0.35);   /* popup, botão flutuante */

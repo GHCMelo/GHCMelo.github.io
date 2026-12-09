@@ -23,7 +23,7 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 .title-actions { display: flex; align-items: center; gap: var(--space-1); }
 .lang { display: flex; gap: 2px; padding: 2px; background: var(--bg-raised); border-radius: var(--radius-sm); }
 .lang-btn {
-  height: 24px; min-width: 32px; padding: 0 var(--space-2); border: 0; border-radius: 4px;
+  height: 24px; min-width: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm);
   background: none; color: var(--text-muted); font-size: var(--text-xs); cursor: pointer;
   transition: color var(--motion-fast), background var(--motion-fast);
 }
@@ -162,7 +162,8 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 .pop p { font-size: var(--text-sm); color: var(--text-muted); margin: var(--space-2) 0 0; max-height: 160px; overflow-y: auto; }
 .pop .code { color: var(--text); font-variant-numeric: tabular-nums; }
 .pop .btn { width: 100%; margin-top: var(--space-3); height: 36px; }
-.maplibregl-ctrl-group { background: var(--bg-panel); box-shadow: var(--shadow-1); }
+.maplibregl-ctrl-group { background: var(--bg-panel); box-shadow: var(--shadow-1); border-radius: var(--radius-sm); }
+.maplibregl-ctrl-group button, .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-button { border-radius: var(--radius-sm) !important; }
 .maplibregl-ctrl-group button + button { border-top-color: var(--border); }
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1) opacity(.75); }
 .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--bg-hover); }
