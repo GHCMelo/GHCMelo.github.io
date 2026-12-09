@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baixa os arquivos de dados (JSON) da fonte e gera data/map.json.
+"""Baixa os arquivos de dados (JSON) da fonte e gera data/map.pt.json e data/map.en.json.
 
 Uso: python3 tools/build_data.py <URL da fonte dos dados>
    ou: MAP_DATA_SOURCE=<URL> python3 tools/build_data.py
@@ -10,25 +10,35 @@ from pathlib import Path
 SOURCE = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("MAP_DATA_SOURCE", "")).rstrip("/") + "/"
 if SOURCE == "/":
     sys.exit(__doc__)
-OUT = Path(__file__).resolve().parent.parent / "data" / "map.json"
+OUT_DIR = Path(__file__).resolve().parent.parent / "data"
+LANGS = ("pt", "en")
 
-GROUPS = {  # rótulos próprios, em ordem de exibição
-    "exploration": "Exploração", "collectible_cards": "Cartas colecionáveis", "stunts": "Acrobacias",
-    "sports": "Esportes", "waink_locations": "Waink", "racing": "Corridas", "missions": "Missões",
-    "illegal_operations": "Operações ilegais", "robberies": "Roubos", "easter_eggs": "Easter eggs",
-    "random_encounters": "Encontros aleatórios", "activities": "Atividades", "style": "Estilo",
-    "food_drink": "Comida e bebida", "points_of_interest": "Pontos de interesse", "locations": "Locais",
-    "vehicles": "Veículos: locais",
+# Rótulos próprios dos grupos, em ordem de exibição: (português, inglês)
+GROUPS = {
+    "exploration": ("Exploração", "Exploration"), "collectible_cards": ("Cartas colecionáveis", "Collectible cards"),
+    "stunts": ("Acrobacias", "Stunts"), "sports": ("Esportes", "Sports"), "waink_locations": ("Waink", "Waink"),
+    "racing": ("Corridas", "Racing"), "missions": ("Missões", "Missions"),
+    "illegal_operations": ("Operações ilegais", "Illegal operations"), "robberies": ("Roubos", "Robberies"),
+    "easter_eggs": ("Easter eggs", "Easter eggs"), "random_encounters": ("Encontros aleatórios", "Random encounters"),
+    "activities": ("Atividades", "Activities"), "style": ("Estilo", "Style"),
+    "food_drink": ("Comida e bebida", "Food and drink"), "points_of_interest": ("Pontos de interesse", "Points of interest"),
+    "locations": ("Locais", "Locations"), "vehicles": ("Veículos: locais", "Vehicles: locations"),
 }
+VEHICLE_PREFIX = ("Veículos: ", "Vehicles: ")
 VEHICLE_SUB = {
-    "unique": "únicos", "boats": "barcos", "trailers": "reboques", "cars_sedan": "sedãs", "cars_pickup": "picapes",
-    "cars_suv": "SUVs", "motorbikes": "motos", "vans": "vans", "trucks": "caminhões", "cars_muscle": "muscle",
-    "cars_sport": "esportivos", "bicycles": "bicicletas", "cars_coupe": "cupês", "industrial": "industriais",
-    "planes": "aviões", "helicopters": "helicópteros", "utility": "utilitários", "cars_off_road": "off-road",
-    "cars_classic": "clássicos", "cars_sport_classic": "esportivos clássicos", "law": "polícia",
-    "cars_super": "super", "bus": "ônibus", "cars_custom": "customizados", "cars_hyper": "hiper",
-    "cars_convertible": "conversíveis", "cars_luxury": "luxo", "cars_electric": "elétricos",
-    "quadbikes": "quadriciclos", "drones": "drones", "cars_compact": "compactos", "other": "outros",
+    "unique": ("únicos", "unique"), "boats": ("barcos", "boats"), "trailers": ("reboques", "trailers"),
+    "cars_sedan": ("sedãs", "sedans"), "cars_pickup": ("picapes", "pickups"), "cars_suv": ("SUVs", "SUVs"),
+    "motorbikes": ("motos", "motorcycles"), "vans": ("vans", "vans"), "trucks": ("caminhões", "trucks"),
+    "cars_muscle": ("muscle", "muscle"), "cars_sport": ("esportivos", "sports"), "bicycles": ("bicicletas", "bicycles"),
+    "cars_coupe": ("cupês", "coupes"), "industrial": ("industriais", "industrial"), "planes": ("aviões", "planes"),
+    "helicopters": ("helicópteros", "helicopters"), "utility": ("utilitários", "utility"),
+    "cars_off_road": ("off-road", "off-road"), "cars_classic": ("clássicos", "classics"),
+    "cars_sport_classic": ("esportivos clássicos", "sports classics"), "law": ("polícia", "law enforcement"),
+    "cars_super": ("super", "super"), "bus": ("ônibus", "buses"), "cars_custom": ("customizados", "custom"),
+    "cars_hyper": ("hiper", "hyper"), "cars_convertible": ("conversíveis", "convertibles"),
+    "cars_luxury": ("luxo", "luxury"), "cars_electric": ("elétricos", "electric"),
+    "quadbikes": ("quadriciclos", "quad bikes"), "drones": ("drones", "drones"),
+    "cars_compact": ("compactos", "compacts"), "other": ("outros", "other"),
 }
 
 
@@ -45,18 +55,16 @@ def to_lnglat(x, y):
     return round(r * 360 - 180, 6), round(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * i)))), 6)
 
 
-def main():
-    pt, en = get("locales/pt.json"), get("locales/en.json")
-    tr = lambda k: pt.get(k) or en.get(k) or None
-    manifest = get("data/datasets.json")
-    cats, by_key, total, collectible = [], {}, 0, 0
-    for ds in manifest["datasets"]:
-        if ds.get("mode", "base") != "base":
-            continue
-        for c in get(ds["path"]):
+def build(lang, datasets, locales):
+    li = LANGS.index(lang)
+    primary, other = locales[lang], locales["en" if lang == "pt" else "pt"]
+    tr = lambda k: primary.get(k) or other.get(k) or None
+    cats, by_key = [], {}
+    for ds, categories in datasets:
+        for c in categories:
             ck = c["key"]
             cname = tr(f"base.{c.get('i18nKey', ck)}.name") or ck
-            mname = tr(f"base.{c.get('markerNameI18nKey', ck)}.marker_name") if not c.get("markerNameI18nKey") else tr(f"base.{c['markerNameI18nKey']}.name")
+            mname = tr(f"base.{c['markerNameI18nKey']}.name") if c.get("markerNameI18nKey") else tr(f"base.{ck}.marker_name")
             mdesc_default = tr(f"base.{ck}.marker_desc")
             if ds.get("defaultDescriptionI18nKey"):
                 mdesc_default = mdesc_default or tr(f"base.{ds['defaultDescriptionI18nKey']}.desc")
@@ -66,7 +74,8 @@ def main():
                     continue
                 a = m.get("mapAnchor") or m
                 lng, lat = to_lnglat(a["x"], a["y"])
-                name = tr(f"base.{m.get('i18nKey', m['key'])}.name") or m.get("titlePt") or m.get("title")
+                title = (m.get("titlePt") or m.get("title")) if lang == "pt" else (m.get("title") or m.get("titlePt"))
+                name = tr(f"base.{m.get('i18nKey', m['key'])}.name") or title
                 if m.get("descriptionI18nKey"):
                     desc = tr(f"base.{m['descriptionI18nKey']}.desc")
                 else:
@@ -90,16 +99,25 @@ def main():
         if not any(c["g"] == g for c in cats):
             continue
         if g.startswith("native_vehicle_"):
-            label = "Veículos: " + VEHICLE_SUB.get(g[len("native_vehicle_"):], g[len("native_vehicle_"):].replace("_", " "))
+            sub = g[len("native_vehicle_"):]
+            label = VEHICLE_PREFIX[li] + (VEHICLE_SUB[sub][li] if sub in VEHICLE_SUB else sub.replace("_", " "))
         else:
-            label = GROUPS.get(g) or tr(f"base.{g}.name") or g.replace("_", " ").capitalize()
+            label = GROUPS[g][li] if g in GROUPS else (tr(f"base.{g}.name") or g.replace("_", " ").capitalize())
         groups.append({"k": g, "n": label, "vehicle": g.startswith("native_vehicle_") or g == "vehicles"})
-    for c in cats:
-        total += len(c["m"])
-        collectible += len(c["m"]) if c["c"] else 0
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"groups": groups, "categories": cats}, ensure_ascii=False, separators=(",", ":")))
-    print(f"{len(cats)} categorias, {total} marcadores, {collectible} coletáveis -> {OUT}")
+    out_file = OUT_DIR / f"map.{lang}.json"
+    out_file.write_text(json.dumps({"groups": groups, "categories": cats}, ensure_ascii=False, separators=(",", ":")))
+    total = sum(len(c["m"]) for c in cats)
+    collectible = sum(len(c["m"]) for c in cats if c["c"])
+    print(f"{lang}: {len(cats)} categorias, {total} marcadores, {collectible} coletáveis -> {out_file}")
+
+
+def main():
+    locales = {lang: get(f"locales/{lang}.json") for lang in LANGS}
+    manifest = get("data/datasets.json")
+    datasets = [(ds, get(ds["path"])) for ds in manifest["datasets"] if ds.get("mode", "base") == "base"]
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for lang in LANGS:
+        build(lang, datasets, locales)
 
 
 if __name__ == "__main__":

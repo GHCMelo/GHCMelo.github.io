@@ -6,7 +6,7 @@
 Mapa interativo de fã do GTA VI, site estático no GitHub Pages. Uso pessoal: marcar coletáveis e acompanhar o progresso. Código e visual próprios. Principal tarefa da tela: achar um coletável no mapa e marcá-lo com um clique.
 
 ## Audience and voice
-O dono do site, jogador. Português (Brasil), frases curtas e diretas. Nomes dos itens vêm dos dados em pt-BR.
+O dono do site e outros jogadores. Português (Brasil) e inglês, frases curtas e diretas. Nomes dos itens vêm dos dados no idioma escolhido.
 
 ## Mood
 Palavras: escuro, discreto, o mapa em primeiro plano. Nunca como: um site cheio de anúncios, painéis neon, interface que esconde o mapa.
@@ -28,6 +28,7 @@ Desktop primeiro (1280 px), funcional no celular (painel vira gaveta). Só tema 
 - 2026-12-08: Marcados ficam com 35% de opacidade, com opção de escondê-los; o acento verde marca só progresso e itens coletados.
 - 2026-12-08: O backup guarda também chaves que este mapa não mostra, para o arquivo voltar inteiro.
 - 2026-12-08: Código do AdSense adicionado para verificar o site (o briefing dizia "sem anúncios"; mudou por decisão da pessoa).
+- 2026-12-08: Inglês adicionado. Seletor PT/EN discreto no topo do painel, começa pelo idioma do navegador e lembra a escolha; o selecionado usa fundo cinza, sem o verde, que fica só para progresso.
 - 2026-12-08: Imagem do mapa só até o zoom 15 (49 MB). Zooms 16 e 17 ampliam a imagem do 15, porque passariam do limite do GitHub Pages.
 
 ## Open questions

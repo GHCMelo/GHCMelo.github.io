@@ -4,8 +4,10 @@
   const STORE = { collected: "gta6map.collected", visible: "gta6map.visible", hideCollected: "gta6map.hideCollected", view: "gta6map.view" };
   const BOUNDS = [[-1.40625, 0], [0, 1.4061088354351563]];
   const $ = (id) => document.getElementById(id);
-  const fmt = (n) => n.toLocaleString("pt-BR");
-  const itens = (n) => `${fmt(n)} ${n === 1 ? "item marcado" : "itens marcados"}`;
+  const { t, lang, locale } = window.I18N;
+  window.I18N.apply();
+  const fmt = (n) => n.toLocaleString(locale);
+  const itens = (n) => t(n === 1 ? "markedOne" : "markedMany", { n: fmt(n) });
   const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -37,14 +39,14 @@
   // ---------- Dados ----------
   async function loadData() {
     $("banner").hidden = true;
-    $("list").innerHTML = '<p class="list-note">Carregando dados…</p>';
+    $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch("data/map.json");
+      const r = await fetch(`data/map.${lang}.json`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
       $("list").innerHTML = "";
-      banner("Não foi possível carregar os dados do mapa.", loadData);
+      banner(t("dataFailed"), loadData);
       $("map-notice").hidden = true;
       return;
     }
@@ -54,7 +56,7 @@
     }
     const saved = load(STORE.visible, null);
     visible = new Set(saved ? saved.filter((k) => catByKey.has(k)) : data.categories.filter((c) => c.c).map((c) => c.k));
-    if (!storageOk) banner("O navegador não está salvando o progresso. Desative o bloqueio de dados do site ou saia do modo anônimo.");
+    if (!storageOk) banner(t("storageOff"));
     renderList();
     renderProgress();
     if (mapReady) addMarkers();
@@ -73,7 +75,7 @@
     list.innerHTML = "";
     const vehicleWrap = document.createElement("details");
     vehicleWrap.className = "group";
-    vehicleWrap.innerHTML = '<summary><span class="group-name">Veículos</span><span class="count"></span></summary>';
+    vehicleWrap.innerHTML = `<summary><span class="group-name">${esc(t("vehicles"))}</span><span class="count"></span></summary>`;
     let vehicleTotal = 0, shown = 0;
 
     for (const g of data.groups) {
@@ -112,7 +114,7 @@
       list.appendChild(vehicleWrap);
     }
     if (!shown) {
-      list.innerHTML = '<p class="list-note">Nenhuma categoria com esse nome. <button class="link-btn" type="button" id="clear-search">Limpar busca</button></p>';
+      list.innerHTML = `<p class="list-note">${esc(t("noResults"))} <button class="link-btn" type="button" id="clear-search">${esc(t("clearSearch"))}</button></p>`;
       $("clear-search").onclick = () => { $("search").value = ""; renderList(); $("search").focus(); };
     }
   }
@@ -152,7 +154,7 @@
     style: {
       version: 8,
       sources: {
-        base: { type: "raster", url: `pmtiles://${tilesUrl}`, tileSize: 256, minzoom: 8, maxzoom: 15, bounds: BOUNDS.flat(), attribution: "Imagens do mapa: Rockstar Games" },
+        base: { type: "raster", url: `pmtiles://${tilesUrl}`, tileSize: 256, minzoom: 8, maxzoom: 15, bounds: BOUNDS.flat(), attribution: t("mapAttribution") },
       },
       layers: [
         { id: "bg", type: "background", paint: { "background-color": getComputedStyle(document.documentElement).getPropertyValue("--map-water").trim() || "black" } },
@@ -169,10 +171,10 @@
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
   map.on("moveend", () => save(STORE.view, { center: map.getCenter().toArray(), zoom: map.getZoom() }));
-  map.on("error", (e) => { if (e.sourceId === "base") notice("A imagem do mapa não carregou. Os marcadores continuam funcionando."); });
+  map.on("error", (e) => { if (e.sourceId === "base") notice(t("mapImageFailed")); });
 
   const notice = (t) => { $("map-notice").textContent = t; $("map-notice").hidden = !t; };
-  notice("Carregando marcadores…");
+  notice(t("loadingMarkers"));
   map.on("load", () => { mapReady = true; if (data) addMarkers(); });
 
   async function addMarkers() {
@@ -197,7 +199,7 @@
     });
     for (const k of collected) if (markerCat.has(k)) map.setFeatureState({ source: "markers", id: k }, { collected: true });
     applyFilter();
-    if ($("map-notice").textContent.startsWith("Carregando")) notice("");
+    if ($("map-notice").textContent === t("loadingMarkers")) notice("");
     map.on("click", "markers", (e) => openPopup(e.features[0].properties.key, e.lngLat));
     map.on("mouseenter", "markers", () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", "markers", () => (map.getCanvas().style.cursor = ""));
@@ -223,13 +225,13 @@
       `<div class="pop-cat"><img src="images/icons/${esc(c.i)}.png" alt="">${esc(c.n)}</div>` +
       `<h3>${esc(title)}</h3>` +
       (desc ? `<p>${esc(desc)}</p>` : "") +
-      (extra.code ? `<p>Código da porta: <span class="code">${esc(extra.code)}</span></p>` : "") +
+      (extra.code ? `<p>${esc(t("doorCode"))} <span class="code">${esc(extra.code)}</span></p>` : "") +
       (c.c ? `<button class="btn" type="button"></button>` : "");
     const btn = el.querySelector("button");
     const paint = () => {
       const has = collected.has(key);
       btn.className = `btn ${has ? "btn-collected" : "btn-primary"}`;
-      btn.textContent = has ? "Coletado ✓" : "Marcar como coletado";
+      btn.textContent = t(has ? "collected" : "markCollected");
       btn.setAttribute("aria-pressed", has);
     };
     if (btn) { paint(); btn.onclick = () => { toggleCollected(key); paint(); }; }
@@ -300,10 +302,10 @@
       const keys = [...(Array.isArray(s.collected) ? s.collected : []), ...(Array.isArray(s.session_collected) ? s.session_collected : [])].filter((k) => typeof k === "string");
       pending = new Set(keys);
       const here = keys.filter((k) => markerCat.get(k)?.c).length;
-      $("import-summary").textContent = `O backup tem ${itens(pending.size)}, ${fmt(here)} deles coletáveis deste mapa. Isso substitui o progresso atual (${itens(collected.size)}).`;
+      $("import-summary").textContent = t("importSummary", { marked: itens(pending.size), here: fmt(here), current: itens(collected.size) });
     } catch {
       $("import-summary").textContent = "";
-      $("import-error").textContent = "Esse arquivo não é um backup válido. Exporte o backup de novo e tente outra vez.";
+      $("import-error").textContent = t("invalidBackup");
       $("import-error").hidden = false;
       $("import-confirm").hidden = true;
     }
@@ -315,7 +317,7 @@
     const here = [...pending].filter((k) => markerCat.get(k)?.c).length;
     resetCollected(pending);
     pending = null;
-    toast(`Backup importado: ${fmt(here)} coletáveis marcados.`);
+    toast(t("imported", { n: fmt(here) }));
   });
 
   loadData();

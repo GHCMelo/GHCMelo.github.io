@@ -12,60 +12,66 @@
      crossorigin="anonymous"></script>
 </head>
 <body>
-  <aside class="panel" id="panel" aria-label="Categorias">
+  <aside class="panel" id="panel" aria-label="Categorias" data-i18n-label="categories">
     <header class="panel-head">
       <div class="panel-title-row">
-        <h1>Mapa GTA VI</h1>
-        <button class="icon-btn only-mobile" id="close-panel" type="button" aria-label="Fechar categorias">✕</button>
+        <h1 data-i18n="title">Mapa GTA VI</h1>
+        <div class="title-actions">
+          <div class="lang" role="group" aria-label="Idioma" data-i18n-label="language">
+            <button class="lang-btn" type="button" data-lang="pt" lang="pt-BR">PT</button>
+            <button class="lang-btn" type="button" data-lang="en" lang="en">EN</button>
+          </div>
+          <button class="icon-btn only-mobile" id="close-panel" type="button" aria-label="Fechar categorias" data-i18n-label="closeCategories">✕</button>
+        </div>
       </div>
       <div class="progress" id="progress" aria-live="polite">
-        <div class="progress-text"><span id="progress-count">0 / 0</span> coletáveis</div>
+        <div class="progress-text"><span id="progress-count">0 / 0</span> <span data-i18n="collectibles">coletáveis</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
     </header>
 
     <div class="banner" id="banner" hidden>
       <span id="banner-text"></span>
-      <button class="btn" id="banner-action" type="button" hidden>Tentar de novo</button>
+      <button class="btn" id="banner-action" type="button" data-i18n="retry" hidden>Tentar de novo</button>
     </div>
 
     <div class="panel-tools">
-      <input class="field" id="search" type="search" placeholder="Buscar categoria" autocomplete="off" aria-label="Buscar categoria">
-      <label class="check"><input type="checkbox" id="hide-collected"> Esconder coletados</label>
+      <input class="field" id="search" type="search" placeholder="Buscar categoria" autocomplete="off" aria-label="Buscar categoria" data-i18n-placeholder="search" data-i18n-label="search">
+      <label class="check"><input type="checkbox" id="hide-collected"> <span data-i18n="hideCollected">Esconder coletados</span></label>
       <div class="tool-row">
-        <button class="link-btn" id="show-collectibles" type="button">Mostrar só coletáveis</button>
-        <button class="link-btn" id="hide-all" type="button">Esconder tudo</button>
+        <button class="link-btn" id="show-collectibles" type="button" data-i18n="showCollectibles">Mostrar só coletáveis</button>
+        <button class="link-btn" id="hide-all" type="button" data-i18n="hideAll">Esconder tudo</button>
       </div>
     </div>
 
     <div class="list" id="list">
-      <p class="list-note" id="list-status">Carregando dados…</p>
+      <p class="list-note" id="list-status" data-i18n="loadingData">Carregando dados…</p>
     </div>
 
     <footer class="panel-foot">
       <div class="foot-actions">
-        <button class="btn" id="export" type="button">Exportar backup</button>
-        <button class="btn" id="import" type="button">Importar backup</button>
+        <button class="btn" id="export" type="button" data-i18n="exportBackup">Exportar backup</button>
+        <button class="btn" id="import" type="button" data-i18n="importBackup">Importar backup</button>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
-      <p class="credit">Imagens do mapa e ícones: Rockstar Games. Projeto de fã, sem vínculo com a Rockstar.</p>
+      <p class="credit" data-i18n="credit">Imagens do mapa e ícones: Rockstar Games. Projeto de fã, sem vínculo com a Rockstar.</p>
     </footer>
   </aside>
 
   <main class="map-wrap">
-    <div id="map" aria-label="Mapa"></div>
-    <button class="btn btn-float only-mobile" id="open-panel" type="button">Categorias</button>
-    <div class="map-notice" id="map-notice" hidden>A imagem do mapa não carregou. Os marcadores continuam funcionando.</div>
+    <div id="map" aria-label="Mapa" data-i18n-label="map"></div>
+    <button class="btn btn-float only-mobile" id="open-panel" type="button" data-i18n="categories">Categorias</button>
+    <div class="map-notice" id="map-notice" hidden></div>
   </main>
 
   <dialog class="dialog" id="import-dialog">
     <form method="dialog">
-      <h2>Importar backup</h2>
+      <h2 data-i18n="importBackup">Importar backup</h2>
       <p id="import-summary"></p>
       <p class="inline-error" id="import-error" hidden></p>
       <div class="dialog-actions">
-        <button class="btn" value="cancel" type="submit">Cancelar</button>
-        <button class="btn btn-primary" value="confirm" id="import-confirm" type="submit">Substituir progresso</button>
+        <button class="btn" value="cancel" type="submit" data-i18n="cancel">Cancelar</button>
+        <button class="btn btn-primary" value="confirm" id="import-confirm" type="submit" data-i18n="replaceProgress">Substituir progresso</button>
       </div>
     </form>
   </dialog>
@@ -74,6 +80,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

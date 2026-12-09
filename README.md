@@ -1,6 +1,6 @@
 # Mapa GTA VI
 
-Mapa interativo de fã do GTA VI para marcar coletáveis. Site estático publicado no GitHub Pages.
+Mapa interativo de fã do GTA VI para marcar coletáveis, em português e inglês. Site estático publicado no GitHub Pages.
 
 ## Como usar
 - Clique numa categoria no painel para mostrar ou esconder os marcadores dela.
@@ -11,7 +11,7 @@ Mapa interativo de fã do GTA VI para marcar coletáveis. Site estático publica
 ```bash
 python3 tools/build_data.py <URL da fonte dos dados>
 ```
-Baixa os dados de novo e regenera `data/map.json`.
+Baixa os dados de novo e regenera `data/map.pt.json` e `data/map.en.json`.
 
 ## Créditos
 - Imagens do mapa e ícones: Rockstar Games. Projeto de fã, sem vínculo com a Rockstar.

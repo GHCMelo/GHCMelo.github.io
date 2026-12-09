@@ -20,6 +20,15 @@ a:hover { color: var(--text); }
 .panel-head { padding: var(--space-4) var(--space-4) var(--space-3); }
 .panel-title-row { display: flex; align-items: center; justify-content: space-between; }
 h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
+.title-actions { display: flex; align-items: center; gap: var(--space-1); }
+.lang { display: flex; gap: 2px; padding: 2px; background: var(--bg-raised); border-radius: var(--radius-sm); }
+.lang-btn {
+  height: 24px; min-width: 32px; padding: 0 var(--space-2); border: 0; border-radius: 4px;
+  background: none; color: var(--text-muted); font-size: var(--text-xs); cursor: pointer;
+  transition: color var(--motion-fast), background var(--motion-fast);
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn[aria-pressed="true"] { background: var(--bg-hover); color: var(--text); }
 .progress { margin-top: var(--space-3); }
 .progress-text { font-size: var(--text-sm); color: var(--text-muted); }
 .progress-text span { color: var(--text); font-variant-numeric: tabular-nums; }
