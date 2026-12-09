@@ -89,6 +89,9 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 .cat img { width: 20px; height: 20px; flex: none; opacity: .45; }
 .cat[aria-pressed="true"] img { opacity: 1; }
 .cat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat.item { color: var(--text); }
+.cat.item img { opacity: 1; }
+.item-cat { max-width: 40%; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--text-muted); }
 
 /* Rodapé */
 .panel-foot { border-top: 1px solid var(--border); padding: var(--space-3) var(--space-4); }

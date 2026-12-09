@@ -22,6 +22,10 @@
   let hideCollected = !!load(STORE.hideCollected, false);
   let visible = null; // Set de chaves de categoria
   let data = null, catByKey = new Map(), markerCat = new Map(), map = null, popup = null, mapReady = false;
+  let searchIndex = []; // [chave, nome normalizado, categoria, marcador]
+  let query = "", matchKeys = null; // chaves dos marcadores que batem com a busca (null = sem busca)
+  const ITEM_LIMIT = 50;
+  const markerName = (c, m) => m[3] || c.mn || c.n;
 
   // ---------- Avisos ----------
   function banner(text, retry) {
@@ -52,7 +56,8 @@
     }
     for (const c of data.categories) {
       catByKey.set(c.k, c);
-      for (const m of c.m) markerCat.set(m[0], c);
+      const cn = norm(c.n);
+      for (const m of c.m) { markerCat.set(m[0], c); searchIndex.push([m[0], norm(markerName(c, m)), c, m, cn]); }
     }
     const saved = load(STORE.visible, null);
     visible = new Set(saved ? saved.filter((k) => catByKey.has(k)) : data.categories.filter((c) => c.c).map((c) => c.k));
@@ -69,22 +74,63 @@
     return { text: `${fmt(got)}/${fmt(c.m.length)}`, done: got === c.m.length, got, total: c.m.length };
   }
 
+  // Calcula o que bate com a busca: itens pelo nome e categorias pelo nome ou por terem itens que batem.
+  function runSearch() {
+    query = norm($("search").value.trim());
+    if (!query) { matchKeys = null; return { items: [], cats: null }; }
+    const items = [], keys = [], catHits = new Set();
+    for (const row of searchIndex) {
+      const byName = row[1].includes(query), byCat = row[4].includes(query);
+      if (byName || byCat) { keys.push(row[0]); catHits.add(row[2].k); }
+      if (byName) items.push(row);
+    }
+    matchKeys = keys;
+    return { items, cats: catHits };
+  }
+
+  function renderItems(list, items) {
+    if (!items.length) return;
+    const el = document.createElement("details");
+    el.className = "group"; el.open = true;
+    el.innerHTML = `<summary><span class="group-name">${esc(t("items"))}</span><span class="count">${fmt(items.length)}</span></summary>`;
+    const box = document.createElement("div");
+    box.className = "cats";
+    for (const [key, , c, m] of items.slice(0, ITEM_LIMIT)) {
+      const b = document.createElement("button");
+      const name = markerName(c, m);
+      b.type = "button"; b.className = "cat item"; b.dataset.marker = key; b.title = `${name} · ${c.n}`;
+      b.innerHTML = `<img src="images/icons/${esc(c.i)}.png" alt="" loading="lazy"><span class="cat-name">${esc(name)}</span><span class="item-cat">${esc(c.n)}</span>` +
+        (c.c ? `<span class="count${collected.has(key) ? " done" : ""}">${collected.has(key) ? "✓" : ""}</span>` : "");
+      box.appendChild(b);
+    }
+    if (items.length > ITEM_LIMIT) {
+      const more = document.createElement("p");
+      more.className = "list-note";
+      more.textContent = t("moreItems", { n: fmt(items.length - ITEM_LIMIT) });
+      box.appendChild(more);
+    }
+    el.appendChild(box);
+    list.appendChild(el);
+  }
+
   function renderList() {
-    const q = norm($("search").value.trim());
+    const { items, cats: catHits } = runSearch();
+    const q = query;
     const list = $("list");
     list.innerHTML = "";
+    renderItems(list, items);
     const vehicleWrap = document.createElement("details");
     vehicleWrap.className = "group";
     vehicleWrap.innerHTML = `<summary><span class="group-name">${esc(t("vehicles"))}</span><span class="count"></span></summary>`;
     let vehicleTotal = 0, shown = 0;
 
     for (const g of data.groups) {
-      const cats = data.categories.filter((c) => c.g === g.k && (!q || norm(c.n).includes(q)));
+      const cats = data.categories.filter((c) => c.g === g.k && (!catHits || catHits.has(c.k)));
       if (!cats.length) continue;
       shown += cats.length;
       const el = document.createElement("details");
       el.className = "group";
-      el.open = !!q || (!g.vehicle && cats.some((c) => c.c));
+      el.open = q ? !items.length : !g.vehicle && cats.some((c) => c.c);
       const coll = cats.filter((c) => c.c);
       let countText = fmt(cats.length);
       let done = false;
@@ -110,12 +156,12 @@
     }
     if (vehicleTotal) {
       vehicleWrap.querySelector(".count").textContent = fmt(vehicleTotal);
-      vehicleWrap.open = !!q;
+      vehicleWrap.open = !!q && !items.length;
       list.appendChild(vehicleWrap);
     }
-    if (!shown) {
+    if (!shown && !items.length) {
       list.innerHTML = `<p class="list-note">${esc(t("noResults"))} <button class="link-btn" type="button" id="clear-search">${esc(t("clearSearch"))}</button></p>`;
-      $("clear-search").onclick = () => { $("search").value = ""; renderList(); $("search").focus(); };
+      $("clear-search").onclick = () => { $("search").value = ""; renderList(); applyFilter(); $("search").focus(); };
     }
   }
 
@@ -129,13 +175,18 @@
   $("list").addEventListener("click", (e) => {
     const b = e.target.closest(".cat");
     if (!b) return;
+    if (b.dataset.marker) { flyToMarker(b.dataset.marker); return; }
     const k = b.dataset.key;
     visible.has(k) ? visible.delete(k) : visible.add(k);
     b.setAttribute("aria-pressed", visible.has(k));
     save(STORE.visible, [...visible]);
     applyFilter();
   });
-  $("search").addEventListener("input", () => data && renderList());
+  let searchTimer;
+  $("search").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { if (data) { renderList(); applyFilter(); } }, 150);
+  });
   $("hide-collected").checked = hideCollected;
   $("hide-collected").addEventListener("change", (e) => { hideCollected = e.target.checked; save(STORE.hideCollected, hideCollected); applyFilter(); });
   $("show-collectibles").onclick = () => { visible = new Set(data.categories.filter((c) => c.c).map((c) => c.k)); save(STORE.visible, [...visible]); renderList(); applyFilter(); };
@@ -207,16 +258,25 @@
 
   function applyFilter() {
     if (!map.getLayer("markers")) return;
-    const f = ["all", ["in", ["get", "cat"], ["literal", [...visible]]]];
+    const f = ["all", matchKeys ? ["in", ["get", "key"], ["literal", matchKeys]] : ["in", ["get", "cat"], ["literal", [...visible]]]];
     if (hideCollected) f.push(["!", ["in", ["get", "key"], ["literal", [...collected].filter((k) => markerCat.has(k))]]]);
     map.setFilter("markers", f);
+  }
+
+  function flyToMarker(key) {
+    const c = markerCat.get(key);
+    const m = c && c.m.find((x) => x[0] === key);
+    if (!m) return;
+    document.body.classList.remove("panel-open");
+    map.flyTo({ center: [m[1], m[2]], zoom: Math.max(map.getZoom(), 14), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
+    openPopup(key, [m[1], m[2]]);
   }
 
   // ---------- Popup ----------
   function openPopup(key, lngLat) {
     const c = markerCat.get(key);
     const m = c.m.find((x) => x[0] === key);
-    const title = m[3] || c.mn || c.n;
+    const title = markerName(c, m);
     const desc = m[4] || (!m[3] && !c.mn ? c.d : null);
     const extra = m[5] || {};
     const el = document.createElement("div");
