@@ -34,6 +34,21 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 .progress-text span { color: var(--text); font-variant-numeric: tabular-nums; }
 .progress-bar { height: 6px; background: var(--bg-raised); border-radius: var(--radius-full); margin-top: var(--space-2); overflow: hidden; }
 .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: var(--radius-full); transition: width var(--motion-base); }
+.share-btn { margin-top: var(--space-3); display: inline-flex; gap: var(--space-1); align-items: center; }
+
+/* Compartilhar */
+.dialog-share { width: min(480px, calc(100vw - 32px)); padding: var(--space-4); }
+.share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+.share-preview {
+  aspect-ratio: 4 / 5; width: 100%; max-height: 62vh; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-raised); border-radius: var(--radius-md); overflow: hidden;
+}
+.share-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.share-status { color: var(--text-muted); font-size: var(--text-sm); }
+.share-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.share-actions .btn { flex: 1; min-width: 0; }
+.share-actions .btn[hidden] { display: none; }
 
 .banner {
   margin: 0 var(--space-4) var(--space-3); padding: var(--space-3);

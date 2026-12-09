@@ -380,5 +380,71 @@
     toast(t("imported", { n: fmt(here) }));
   });
 
+  // ---------- Compartilhar ----------
+  let shareBlob = null;
+  function shareStats() {
+    const cats = data.categories.filter((c) => c.c).map((c) => {
+      const got = c.m.reduce((n, m) => n + (collected.has(m[0]) ? 1 : 0), 0);
+      return { name: c.n, icon: c.i, got, total: c.m.length };
+    });
+    const got = cats.reduce((n, c) => n + c.got, 0), total = cats.reduce((n, c) => n + c.total, 0);
+    const state = got === 0 ? "zero" : got === total ? "done" : "some";
+    const bySize = [...cats].sort((a, b) => b.total - a.total);
+    let top = state === "some"
+      ? cats.filter((c) => c.got).sort((a, b) => b.got / b.total - a.got / a.total || b.got - a.got).slice(0, 4)
+      : bySize.slice(0, 4);
+    if (top.length < 4) top = [...top, ...bySize.filter((c) => !top.includes(c))].slice(0, 4);
+    return { got, total, state, top, completeCats: cats.filter((c) => c.got === c.total).length, startedCats: cats.filter((c) => c.got).length };
+  }
+
+  async function makeCard() {
+    shareBlob = null;
+    $("share-status").hidden = false; $("share-img").hidden = true; $("share-error").hidden = true;
+    for (const id of ["share-native", "share-download"]) $(id).disabled = true;
+    try {
+      shareBlob = await window.ShareCard.render(shareStats(), t, fmt);
+      const img = $("share-img");
+      if (img.src) URL.revokeObjectURL(img.src);
+      img.src = URL.createObjectURL(shareBlob);
+      img.alt = t("cardAlt");
+      img.hidden = false; $("share-status").hidden = true;
+      for (const id of ["share-native", "share-download"]) $(id).disabled = false;
+    } catch {
+      $("share-status").hidden = true; $("share-error").hidden = false;
+    }
+  }
+
+  const cardFile = () => new File([shareBlob], "mapa-gta6-progresso.png", { type: "image/png" });
+  $("share-open").onclick = () => {
+    if (!data) return;
+    let canShare = false;
+    try { canShare = !!navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch { /* sem suporte */ }
+    $("share-native").hidden = !canShare;
+    $("share-download").classList.toggle("btn-primary", !canShare);
+    $("share-dialog").showModal();
+    makeCard();
+  };
+  $("share-close").onclick = () => $("share-dialog").close();
+  $("share-dialog").addEventListener("click", (e) => { if (e.target === $("share-dialog")) $("share-dialog").close(); });
+  $("share-retry").onclick = makeCard;
+  $("share-download").onclick = () => {
+    if (!shareBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(shareBlob); a.download = "mapa-gta6-progresso.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $("share-native").onclick = async () => {
+    if (!shareBlob) return;
+    try { await navigator.share({ files: [cardFile()], title: t("shareTitle"), text: t("shareText") }); } catch { /* cancelado */ }
+  };
+  let copyTimer;
+  $("share-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(`https://${window.ShareCard.SITE}/`); } catch { return; }
+    const b = $("share-copy");
+    b.textContent = t("linkCopied");
+    clearTimeout(copyTimer); copyTimer = setTimeout(() => (b.textContent = t("copyLink")), 2000);
+  };
+
   loadData();
 })();

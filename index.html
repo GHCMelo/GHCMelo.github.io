@@ -28,6 +28,7 @@
         <div class="progress-text"><span id="progress-count">0 / 0</span> <span data-i18n="collectibles">coletáveis</span></div>
         <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
+      <button class="link-btn share-btn" id="share-open" type="button"><span aria-hidden="true">↗</span> <span data-i18n="shareProgress">Compartilhar progresso</span></button>
     </header>
 
     <div class="banner" id="banner" hidden>
@@ -76,11 +77,29 @@
     </form>
   </dialog>
 
+  <dialog class="dialog dialog-share" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-head">
+      <h2 id="share-title" data-i18n="shareTitle">Compartilhar progresso</h2>
+      <button class="icon-btn" id="share-close" type="button" aria-label="Fechar" data-i18n-label="close">✕</button>
+    </div>
+    <div class="share-preview" id="share-preview">
+      <p class="share-status" id="share-status" data-i18n="cardMaking">Gerando imagem…</p>
+      <img id="share-img" alt="" hidden>
+    </div>
+    <p class="inline-error" id="share-error" hidden><span data-i18n="cardFailed">Não foi possível gerar a imagem.</span> <button class="link-btn" id="share-retry" type="button" data-i18n="retry">Tentar de novo</button></p>
+    <div class="share-actions">
+      <button class="btn btn-primary" id="share-native" type="button" data-i18n="share" hidden>Compartilhar</button>
+      <button class="btn" id="share-download" type="button" data-i18n="downloadImage">Baixar imagem</button>
+      <button class="btn" id="share-copy" type="button" data-i18n="copyLink">Copiar link</button>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/share.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
