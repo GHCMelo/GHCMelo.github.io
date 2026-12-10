@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json`);
+      const r = await fetch(`data/map.${lang}.json?v=20261210a`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -314,7 +314,7 @@
     el.innerHTML =
       `<div class="pop-cat"><img src="images/icons/${esc(c.i)}.png" alt="">${esc(c.n)}</div>` +
       `<h3>${esc(title)}</h3>` +
-      (desc ? `<p>${esc(desc)}</p>` : "") +
+      (desc ? desc.split("\n\n").map((d) => `<p>${esc(d)}</p>`).join("") : "") +
       (extra.code ? `<p>${esc(t("doorCode"))} <span class="code">${esc(extra.code)}</span></p>` : "") +
       (c.c ? `<button class="btn" type="button"></button>` : "");
     const btn = el.querySelector("button");

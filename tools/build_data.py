@@ -77,9 +77,15 @@ def build(lang, datasets, locales):
                 title = (m.get("titlePt") or m.get("title")) if lang == "pt" else (m.get("title") or m.get("titlePt"))
                 name = tr(f"base.{m.get('i18nKey', m['key'])}.name") or title
                 if m.get("descriptionI18nKey"):
-                    desc = tr(f"base.{m['descriptionI18nKey']}.desc")
+                    own = tr(f"base.{m['descriptionI18nKey']}.desc")
                 else:
-                    desc = tr(f"base.{m['key']}.desc") or mdesc_default
+                    own = tr(f"base.{m['key']}.desc")
+                # Dica de onde procurar: quando existe, substitui a descrição genérica da categoria
+                hint = tr(f"base.{m.get('i18nKey', m['key'])}.hint")
+                if hint:
+                    desc = "\n\n".join(dict.fromkeys(x for x in (hint, own) if x))
+                else:
+                    desc = own or mdesc_default
                 row = [m["key"], lng, lat, name if name and name != mname else None, desc or None]
                 if m.get("doorCode"):
                     row.append({"code": m["doorCode"]})

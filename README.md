@@ -26,4 +26,4 @@ Baixa os dados de novo e regenera `data/map.pt.json` e `data/map.en.json`.
 
 ## Publicar uma mudança
 
-O GitHub Pages deixa o navegador guardar CSS e JS por 10 minutos. Ao mudar qualquer arquivo em `css/` ou `js/`, troque o `?v=...` em todos os links do `index.html` (por exemplo, a data do dia e uma letra), senão quem já visitou pode ver a página nova com o estilo antigo.
+O GitHub Pages deixa o navegador guardar CSS e JS por 10 minutos. Ao mudar qualquer arquivo em `css/` ou `js/`, troque o `?v=...` em todos os links do `index.html` e no `fetch` dos dados em `js/app.js` (por exemplo, a data do dia e uma letra), senão quem já visitou pode ver a página nova com o estilo antigo.
