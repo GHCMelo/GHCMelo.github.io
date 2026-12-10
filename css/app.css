@@ -106,8 +106,10 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
   font-size: var(--text-sm); color: var(--text-muted); user-select: none;
 }
 .group > summary::-webkit-details-marker { display: none; }
-.group > summary::before { content: "▸"; font-size: var(--text-sm); width: 12px; transition: transform var(--motion-fast); }
-.group[open] > summary::before { transform: rotate(90deg); }
+/* Ícone do grupo à esquerda; a seta de abrir/fechar vai para a direita, depois do contador */
+.group-icon { width: 20px; height: 20px; flex: none; color: var(--text-muted); }
+.group > summary::after { content: "▸"; order: 3; font-size: var(--text-sm); width: 12px; text-align: center; flex: none; transition: transform var(--motion-fast); }
+.group[open] > summary::after { transform: rotate(90deg); }
 .group > summary:hover { background: var(--bg-hover); color: var(--text); }
 .group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .count { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; flex: none; }

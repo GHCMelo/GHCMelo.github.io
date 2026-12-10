@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261210b`);
+      const r = await fetch(`data/map.${lang}.json?v=20261210c`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -88,11 +88,18 @@
     return { items, cats: catHits };
   }
 
+  // Ícone do grupo: o da maior categoria dele (mesma regra do cartão de compartilhar)
+  const groupIcon = (cats) => {
+    const big = cats.reduce((a, c) => (!a || c.m.length > a.m.length ? c : a), null);
+    return big ? `<img class="group-icon" src="images/icons/${esc(big.i)}.png" alt="" loading="lazy">` : "";
+  };
+  const SEARCH_ICON = `<svg class="group-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>`;
+
   function renderItems(list, items) {
     if (!items.length) return;
     const el = document.createElement("details");
     el.className = "group"; el.open = true;
-    el.innerHTML = `<summary><span class="group-name">${esc(t("items"))}</span><span class="count">${fmt(items.length)}</span></summary>`;
+    el.innerHTML = `<summary>${SEARCH_ICON}<span class="group-name">${esc(t("items"))}</span><span class="count">${fmt(items.length)}</span></summary>`;
     const box = document.createElement("div");
     box.className = "cats";
     for (const [key, , c, m] of items.slice(0, ITEM_LIMIT)) {
@@ -122,6 +129,7 @@
     const vehicleWrap = document.createElement("details");
     vehicleWrap.className = "group";
     vehicleWrap.innerHTML = `<summary><span class="group-name">${esc(t("vehicles"))}</span><span class="count"></span></summary>`;
+    const vehicleCats = [];
     let vehicleTotal = 0, shown = 0;
 
     for (const g of data.groups) {
@@ -139,7 +147,7 @@
         const total = coll.reduce((n, c) => n + c.m.length, 0);
         countText = `${fmt(got)}/${fmt(total)}`; done = got === total;
       }
-      el.innerHTML = `<summary><span class="group-name">${esc(g.n)}</span><span class="count${done ? " done" : ""}">${countText}</span></summary>`;
+      el.innerHTML = `<summary>${groupIcon(cats)}<span class="group-name">${esc(g.n)}</span><span class="count${done ? " done" : ""}">${countText}</span></summary>`;
       const box = document.createElement("div");
       box.className = "cats";
       for (const c of cats) {
@@ -157,11 +165,12 @@
         box.appendChild(row);
       }
       el.appendChild(box);
-      if (g.vehicle && g.k !== "vehicles") { vehicleWrap.appendChild(el); vehicleTotal += cats.length; }
+      if (g.vehicle && g.k !== "vehicles") { vehicleWrap.appendChild(el); vehicleTotal += cats.length; vehicleCats.push(...cats); }
       else list.appendChild(el);
     }
     if (vehicleTotal) {
       vehicleWrap.querySelector(".count").textContent = fmt(vehicleTotal);
+      vehicleWrap.querySelector("summary").insertAdjacentHTML("afterbegin", groupIcon(vehicleCats));
       vehicleWrap.open = !!q && !items.length;
       list.appendChild(vehicleWrap);
     }
