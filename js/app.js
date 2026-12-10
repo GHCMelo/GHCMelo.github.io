@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const STORE = { collected: "gta6map.collected", visible: "gta6map.visible", hideCollected: "gta6map.hideCollected", view: "gta6map.view" };
+  const STORE = { collected: "gta6map.collected", visible: "gta6map.visible", hideCollected: "gta6map.hideCollected", view: "gta6map.view", soloPrev: "gta6map.soloPrev" };
   const BOUNDS = [[-1.40625, 0], [0, 1.4061088354351563]];
   const $ = (id) => document.getElementById(id);
   const { t, lang, locale } = window.I18N;
@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261210a`);
+      const r = await fetch(`data/map.${lang}.json?v=20261210b`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -144,11 +144,17 @@
       box.className = "cats";
       for (const c of cats) {
         const cnt = catCount(c);
+        const row = document.createElement("div");
+        row.className = "cat-row";
         const b = document.createElement("button");
         b.type = "button"; b.className = "cat"; b.dataset.key = c.k; b.title = c.n;
         b.setAttribute("aria-pressed", visible.has(c.k));
         b.innerHTML = `<img src="images/icons/${esc(c.i)}.png" alt="" loading="lazy"><span class="cat-name">${esc(c.n)}</span><span class="count${cnt.done ? " done" : ""}">${cnt.text}</span>`;
-        box.appendChild(b);
+        const solo = document.createElement("button");
+        solo.type = "button"; solo.className = "solo"; solo.dataset.solo = c.k;
+        row.append(b, solo);
+        paintSolo(solo, c);
+        box.appendChild(row);
       }
       el.appendChild(box);
       if (g.vehicle && g.k !== "vehicles") { vehicleWrap.appendChild(el); vehicleTotal += cats.length; }
@@ -165,6 +171,34 @@
     }
   }
 
+  // "Só": mostra só esta categoria; "Todas": volta às categorias que estavam visíveis antes.
+  const isSolo = (k) => visible.size === 1 && visible.has(k);
+  function paintSolo(btn, c) {
+    const on = isSolo(c.k);
+    btn.textContent = t(on ? "soloAll" : "soloOnly");
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-label", on ? t("soloAllLabel") : t("soloOnlyLabel", { name: c.n }));
+    btn.title = btn.getAttribute("aria-label");
+  }
+  function syncRows() {
+    for (const b of document.querySelectorAll("#list .cat[data-key]")) b.setAttribute("aria-pressed", visible.has(b.dataset.key));
+    for (const s of document.querySelectorAll("#list .solo")) paintSolo(s, catByKey.get(s.dataset.solo));
+  }
+  function toggleSolo(k) {
+    if (isSolo(k)) {
+      const prev = load(STORE.soloPrev, null);
+      const keys = (prev || []).filter((x) => catByKey.has(x));
+      // Sem seleção anterior útil (vazia ou só esta): volta para todas as categorias de coletáveis
+      visible = new Set(keys.length && !(keys.length === 1 && keys[0] === k) ? keys : data.categories.filter((c) => c.c).map((c) => c.k));
+    } else {
+      save(STORE.soloPrev, [...visible]);
+      visible = new Set([k]);
+    }
+    save(STORE.visible, [...visible]);
+    syncRows();
+    applyFilter();
+  }
+
   function renderProgress() {
     let got = 0, total = 0;
     for (const c of data.categories) if (c.c) { total += c.m.length; for (const m of c.m) if (collected.has(m[0])) got++; }
@@ -173,13 +207,15 @@
   }
 
   $("list").addEventListener("click", (e) => {
+    const solo = e.target.closest(".solo");
+    if (solo) { toggleSolo(solo.dataset.solo); return; }
     const b = e.target.closest(".cat");
     if (!b) return;
     if (b.dataset.marker) { flyToMarker(b.dataset.marker); return; }
     const k = b.dataset.key;
     visible.has(k) ? visible.delete(k) : visible.add(k);
-    b.setAttribute("aria-pressed", visible.has(k));
     save(STORE.visible, [...visible]);
+    syncRows();
     applyFilter();
   });
   let searchTimer;
