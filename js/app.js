@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261210c`);
+      const r = await fetch(`data/map.${lang}.json?v=20261210d`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -186,6 +186,7 @@
     const on = isSolo(c.k);
     btn.textContent = t(on ? "soloAll" : "soloOnly");
     btn.classList.toggle("on", on);
+    btn.parentElement?.classList.toggle("solo-on", on);
     btn.setAttribute("aria-label", on ? t("soloAllLabel") : t("soloOnlyLabel", { name: c.n }));
     btn.title = btn.getAttribute("aria-label");
   }

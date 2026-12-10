@@ -123,18 +123,28 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
   border-radius: var(--radius-sm); cursor: pointer; color: var(--text-muted);
   transition: background var(--motion-fast);
 }
-.cat-row { display: flex; align-items: center; gap: 2px; }
-.cat-row .cat { flex: 1; min-width: 0; }
-/* "Só" aparece ao passar o mouse; "Todas" fica sempre visível na categoria isolada. Largura fixa: nada se mexe. */
+.cat-row { position: relative; }
+.cat-row .cat { width: 100%; }
+.cat-row:hover .cat:not([aria-pressed="true"]) { background: var(--bg-hover); }
+/* "Só/Todas" fica dentro da linha: ao passar o mouse ocupa o lugar do contador; na categoria isolada
+   (e no celular) a linha abre espaço à direita e o contador continua visível. A linha nunca encolhe. */
 .solo {
-  flex: none; width: 48px; height: 28px; padding: 0; border: 1px solid var(--border); background: none; border-radius: var(--radius-sm);
+  position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%);
+  width: 48px; height: 24px; padding: 0; border: 1px solid var(--border); background: none; border-radius: var(--radius-sm);
   font-size: var(--text-xs); color: var(--text-muted); cursor: pointer; visibility: hidden;
   transition: color var(--motion-fast), border-color var(--motion-fast);
 }
 .cat-row:hover .solo, .cat-row:focus-within .solo, .solo.on { visibility: visible; }
+.cat-row:hover .cat .count, .cat-row:focus-within .cat .count { visibility: hidden; }
 .solo:hover { color: var(--text); border-color: var(--border-hover); }
 .solo.on { color: var(--accent); border-color: var(--accent); }
-@media (hover: none) { .solo { visibility: visible; } }
+.cat-row.solo-on .cat { padding-right: 60px; }
+.cat-row.solo-on .cat .count { visibility: visible; }
+@media (hover: none) {
+  .solo { visibility: visible; }
+  .cat-row .cat { padding-right: 60px; }
+  .cat-row .cat .count { visibility: visible !important; }
+}
 .cat:hover { background: var(--bg-hover); }
 .cat:active { background: var(--bg-raised); }
 .cat[aria-pressed="true"] { background: var(--bg-selected); color: var(--text); }
