@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tenebrae Lux: associar símbolos e objetos das ruínas | GTA 6</title>
+  <meta name="description" content="Ferramenta grátis para o puzzle das ruínas e da ponte do Tenebrae Lux no GTA 6: anote o símbolo de cada objeto, monte a ordem do poema e siga a sequência na ponte.">
+  <link rel="canonical" href="https://ghcmelo.github.io/tenebrae-lux.html">
+  <meta name="theme-color" content="#170b2e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/tokens.css?v=20261211a">
+  <link rel="stylesheet" href="css/app.css?v=20261211a">
+  <link rel="stylesheet" href="css/tenebrae.css?v=20261211a">
+  <script data-goatcounter="https://mapa-gta6.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="tl">
+  <header class="tl-top">
+    <a class="link-btn tl-back" href="./" data-t="back">← Mapa</a>
+    <div class="lang" role="group" aria-label="Idioma" data-t-label="language">
+      <button class="lang-btn" type="button" data-lang="pt" lang="pt-BR">PT</button>
+      <button class="lang-btn" type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="tl-main">
+    <h1 data-t="title">Tenebrae Lux · Ruínas e ponte</h1>
+    <p class="tl-lead" data-t="lead">Anote o símbolo que aparece acima de cada objeto no seu jogo, monte a ordem do poema e siga a sequência na ponte. Tudo fica salvo neste navegador.</p>
+
+    <section class="tl-sec" aria-labelledby="s1">
+      <div class="tl-sec-head">
+        <h2 id="s1"><span class="tl-step">1</span> <span data-t="s1">Objetos e símbolos</span></h2>
+        <span class="tl-meta" id="assigned"></span>
+      </div>
+      <div class="tl-objects" id="objects"></div>
+      <p class="tl-note" data-t="glyphNote">Os símbolos foram redesenhados a partir de prints do jogo e são aproximados. Se algum não bater com o seu, desenhe ou anexe um print.</p>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="s2">
+      <div class="tl-sec-head">
+        <h2 id="s2"><span class="tl-step">2</span> <span data-t="s2">Ordem do poema</span></h2>
+        <button class="link-btn" id="order-clear" type="button" data-t="clearOrder">Limpar ordem</button>
+      </div>
+      <p class="tl-hint" data-t="orderHint">Toque nos objetos na ordem em que o poema fala deles, uma linha por vez.</p>
+      <div class="tl-chips" id="chips"></div>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="s3">
+      <div class="tl-sec-head">
+        <h2 id="s3"><span class="tl-step">3</span> <span data-t="s3">Sequência da ponte</span></h2>
+      </div>
+      <ol class="tl-seq" id="seq"></ol>
+      <p class="tl-empty" id="seq-empty" data-t="seqEmpty">A sequência aparece aqui depois que você montar a ordem do poema.</p>
+    </section>
+
+    <section class="tl-sec" aria-labelledby="s4">
+      <div class="tl-sec-head"><h2 id="s4"><span data-t="s4">Poema e anotações</span></h2></div>
+      <textarea class="field tl-notes" id="notes" rows="6" data-t-placeholder="notesPh" placeholder="Copie aqui as linhas do poema ou o que quiser lembrar."></textarea>
+      <p class="tl-note" data-t="ruleNote">Dica dos guias: palavras como "dormir" e "descansar" podem mudar a ordem, e três erros na ponte embaralham tudo de novo.</p>
+    </section>
+
+    <div class="tl-reset">
+      <button class="btn" id="reset" type="button" data-t="reset">Nova tentativa (limpar tudo)</button>
+    </div>
+    <p class="credit" data-t="credit">Projeto de fã, sem vínculo com a Rockstar Games.</p>
+  </main>
+
+  <!-- Escolher símbolo -->
+  <dialog class="dialog tl-dialog" id="pick" aria-labelledby="pick-title">
+    <h2 id="pick-title"></h2>
+    <div class="tl-palette" id="palette"></div>
+    <div class="tl-pick-more">
+      <button class="btn" id="draw-open" type="button" data-t="draw">Desenhar</button>
+      <button class="btn" id="photo-open" type="button" data-t="photo">Anexar print</button>
+      <input type="file" id="photo-file" accept="image/*" hidden>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn" id="pick-clear" type="button" data-t="clearSymbol">Tirar símbolo</button>
+      <button class="btn" id="pick-close" type="button" data-t="close">Fechar</button>
+    </div>
+  </dialog>
+
+  <!-- Desenhar símbolo -->
+  <dialog class="dialog tl-dialog" id="draw" aria-labelledby="draw-title">
+    <h2 id="draw-title" data-t="drawTitle">Desenhe o símbolo</h2>
+    <canvas class="tl-canvas" id="canvas" width="480" height="480" aria-label="Área de desenho" data-t-label="drawArea"></canvas>
+    <div class="dialog-actions">
+      <button class="btn" id="draw-clear" type="button" data-t="erase">Apagar</button>
+      <button class="btn" id="draw-cancel" type="button" data-t="cancel">Cancelar</button>
+      <button class="btn btn-primary" id="draw-save" type="button" data-t="save">Usar desenho</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="js/tenebrae.js?v=20261211a"></script>
+</body>
+</html>

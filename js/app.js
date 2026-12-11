@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261210d`);
+      const r = await fetch(`data/map.${lang}.json?v=20261211a`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
