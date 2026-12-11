@@ -66,12 +66,14 @@
   const GLYPH_SVG = {
     steps: '<path d="M3 21h18v-7h-5.5l4-8H14v3.5h-3.5V14H3z"/>',
     bird: '<path d="M2.5 4 12 9.5 21.5 4 20 7.5Q16.5 11.5 12 11.5T4 7.5z"/><path d="M5 12.5h14a1.6 1.6 0 0 1 0 3.2H5a1.6 1.6 0 0 1 0-3.2z"/><path d="M8 16.8h8V21H8z"/>',
-    moonstar: `<circle cx="10" cy="12" r="8"/><path d="M15.5 12 22 6l-2.5 6 2.5 6z"/><path d="M8 5.5a7 7 0 0 1 0 13" ${CUT}/>`,
+    // girado 90° no sentido horário: a ponta fica embaixo do círculo, como no jogo
+    moonstar: `<g transform="rotate(90 12 12)"><circle cx="10" cy="12" r="8"/><path d="M15.5 12 22 6l-2.5 6 2.5 6z"/><path d="M8 5.5a7 7 0 0 1 0 13" ${CUT}/></g>`,
     fork: '<path d="M3 3.5h6l3 5 3-5h6l-6 9V21H9v-8.5z"/>',
     mountain: `<ellipse cx="12.5" cy="11" rx="9" ry="7"/><path d="M3 18.5l3.2-3.5 1.6 2.6z"/><path d="M9.5 17.5 14 9.5l4.5 8z" ${CUT}/>`,
     hood: `<path d="M12 2.5C16.7 2.5 19.5 6 19.5 11Q21.5 17 21 21.5Q15.5 20 12 13.5Q8.5 20 3 21.5Q2.5 17 4.5 11C4.5 6 7.3 2.5 12 2.5Z"/><ellipse cx="12" cy="8.8" rx="3" ry="2.1" fill="var(--glyph-cut)"/>`,
     wheel: `<circle cx="12" cy="12" r="9.5"/><path d="M12 2.5v5M12 16.5v5M3.8 7.2l4.3 2.5M15.9 14.3l4.3 2.5M3.8 16.8l4.3-2.5M15.9 9.7l4.3-2.5" ${CUT}/><circle cx="12" cy="12" r="4" ${CUT}/><circle cx="12" cy="12" r="2" ${CUT}/>`,
-    moonblock: `<path d="M3.5 3.5h5v4l4-4h8v17h-8l-4-4v4h-5z"/><path d="M17.5 7a5.5 5.5 0 0 0 0 10 4 4 0 0 1 0-10z" fill="var(--glyph-cut)"/>`,
+    // girado 90° no sentido anti-horário: a lua recortada fica em cima do bloco, como no jogo
+    moonblock: `<g transform="rotate(-90 12 12)"><path d="M3.5 3.5h5v4l4-4h8v17h-8l-4-4v4h-5z"/><path d="M17.5 7a5.5 5.5 0 0 0 0 10 4 4 0 0 1 0-10z" fill="var(--glyph-cut)"/></g>`,
     vcircle: `<circle cx="12" cy="13" r="8.5"/><path d="M7.5 4.5 12 14l4.5-9.5" ${CUT}/>`,
   };
   const GLYPHS = Object.keys(GLYPH_SVG);
