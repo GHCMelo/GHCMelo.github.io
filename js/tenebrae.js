@@ -69,7 +69,7 @@
     moonstar: `<circle cx="10" cy="12" r="8"/><path d="M15.5 12 22 6l-2.5 6 2.5 6z"/><path d="M8 5.5a7 7 0 0 1 0 13" ${CUT}/>`,
     fork: '<path d="M3 3.5h6l3 5 3-5h6l-6 9V21H9v-8.5z"/>',
     mountain: `<ellipse cx="12.5" cy="11" rx="9" ry="7"/><path d="M3 18.5l3.2-3.5 1.6 2.6z"/><path d="M9.5 17.5 14 9.5l4.5 8z" ${CUT}/>`,
-    hood: `<path d="M12 2.5C16.7 2.5 19.5 6 19.5 10.5C19.5 13 20.5 15 20.5 17.5Q20.5 21 17 21Q13.8 21 12 13.6Q10.2 21 7 21Q3.5 21 3.5 17.5C3.5 15 4.5 13 4.5 10.5C4.5 6 7.3 2.5 12 2.5Z"/><ellipse cx="12" cy="8.8" rx="3" ry="2.1" fill="var(--glyph-cut)"/>`,
+    hood: `<path d="M12 2.5C16.7 2.5 19.5 6 19.5 11Q20 18 16.5 21.5Q13 19 12 13.5Q11 19 7.5 21.5Q4 18 4.5 11C4.5 6 7.3 2.5 12 2.5Z"/><ellipse cx="12" cy="8.8" rx="3" ry="2.1" fill="var(--glyph-cut)"/>`,
     wheel: `<circle cx="12" cy="12" r="9.5"/><path d="M12 2.5v5M12 16.5v5M3.8 7.2l4.3 2.5M15.9 14.3l4.3 2.5M3.8 16.8l4.3-2.5M15.9 9.7l4.3-2.5" ${CUT}/><circle cx="12" cy="12" r="4" ${CUT}/><circle cx="12" cy="12" r="2" ${CUT}/>`,
     moonblock: `<path d="M3.5 3.5h5v4l4-4h8v17h-8l-4-4v4h-5z"/><path d="M17.5 7a5.5 5.5 0 0 0 0 10 4 4 0 0 1 0-10z" fill="var(--glyph-cut)"/>`,
     vcircle: `<circle cx="12" cy="13" r="8.5"/><path d="M7.5 4.5 12 14l4.5-9.5" ${CUT}/>`,
