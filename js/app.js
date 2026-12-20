@@ -45,7 +45,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261211a`);
+      const r = await fetch(`data/map.${lang}.json?v=20261220a`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -327,23 +327,98 @@
     for (const k of collected) if (markerCat.has(k)) map.setFeatureState({ source: "markers", id: k }, { collected: true });
     applyFilter();
     if ($("map-notice").textContent === t("loadingMarkers")) notice("");
-    map.on("click", "markers", (e) => openPopup(e.features[0].properties.key, e.lngLat));
+    map.on("click", onMapClick);
     map.on("mouseenter", "markers", () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", "markers", () => (map.getCanvas().style.cursor = ""));
   }
 
   function applyFilter() {
     if (!map.getLayer("markers")) return;
-    const f = ["all", matchKeys ? ["in", ["get", "key"], ["literal", matchKeys]] : ["in", ["get", "cat"], ["literal", [...visible]]]];
+    const f = ["all", ["!", ["in", ["get", "key"], ["literal", spreadKeys]]], matchKeys ? ["in", ["get", "key"], ["literal", matchKeys]] : ["in", ["get", "cat"], ["literal", [...visible]]]];
     if (hideCollected) f.push(["!", ["in", ["get", "key"], ["literal", [...collected].filter((k) => markerCat.has(k))]]]);
     map.setFilter("markers", f);
   }
+
+  // ---------- Marcadores sobrepostos ----------
+  // Ao clicar onde há mais de um marcador, eles se abrem em leque ao redor do ponto para escolher um.
+  let spreadKeys = [], spreadEls = [];
+  const spreadRadius = () => (matchMedia("(pointer: coarse)").matches ? 18 : 11);
+
+  function closeSpread() {
+    if (!spreadEls.length) return;
+    for (const mk of spreadEls) mk.remove();
+    spreadEls = []; spreadKeys = [];
+    applyFilter();
+  }
+
+  // Posições em anéis concêntricos (px a partir do centro): 7 no primeiro, depois cada anel cabe mais.
+  function fanOffsets(n) {
+    const out = [];
+    for (let ring = 0, left = n; left > 0; ring++) {
+      const r = 38 + ring * 34, cap = ring === 0 ? 7 : Math.floor((2 * Math.PI * r) / 34);
+      const take = Math.min(cap, left);
+      for (let i = 0; i < take; i++) {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / take + (ring % 2 ? Math.PI / take : 0);
+        out.push([Math.round(Math.cos(a) * r), Math.round(Math.sin(a) * r)]);
+      }
+      left -= take;
+    }
+    return out;
+  }
+
+  function openSpread(keys, center) {
+    closeSpread();
+    popup?.remove();
+    spreadKeys = keys;
+    const offsets = fanOffsets(keys.length);
+    const hub = document.createElement("div");
+    hub.className = "fan-hub";
+    spreadEls.push(new maplibregl.Marker({ element: hub }).setLngLat(center).addTo(map));
+    keys.forEach((key, i) => {
+      const c = markerCat.get(key), m = c.m.find((x) => x[0] === key), name = markerName(c, m);
+      const [dx, dy] = offsets[i];
+      const el = document.createElement("div");
+      el.className = "fan-item";
+      el.style.setProperty("--dx", `${dx}px`); el.style.setProperty("--dy", `${dy}px`);
+      el.style.setProperty("--i", i);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = collected.has(key) ? "fan-btn done" : "fan-btn";
+      b.dataset.name = name; b.setAttribute("aria-label", `${name} · ${c.n}`);
+      b.innerHTML = `<img src="images/icons/${esc(c.i)}.png" alt="">`;
+      b.onclick = (ev) => { ev.stopPropagation(); closeSpread(); openPopup(key, [m[1], m[2]]); };
+      el.appendChild(b);
+      spreadEls.push(new maplibregl.Marker({ element: el, offset: [dx, dy] }).setLngLat(center).addTo(map));
+    });
+    applyFilter();
+    spreadEls[1]?.getElement().querySelector("button").focus({ preventScroll: true });
+  }
+
+  function onMapClick(e) {
+    const r = spreadRadius();
+    const hits = map.getLayer("markers")
+      ? map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ["markers"] })
+      : [];
+    const seen = new Set(), feats = [];
+    for (const f of hits) if (!seen.has(f.properties.key)) { seen.add(f.properties.key); feats.push(f); }
+    if (feats.length <= 1) {
+      closeSpread();
+      if (feats.length) openPopup(feats[0].properties.key, e.lngLat);
+      return;
+    }
+    // Centro do leque: média das posições dos marcadores encontrados
+    const pts = feats.map((f) => f.geometry.coordinates);
+    const center = [pts.reduce((s, p) => s + p[0], 0) / pts.length, pts.reduce((s, p) => s + p[1], 0) / pts.length];
+    openSpread(feats.map((f) => f.properties.key), center);
+  }
+  map.on("zoomstart", closeSpread);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && spreadEls.length) closeSpread(); });
 
   function flyToMarker(key) {
     const c = markerCat.get(key);
     const m = c && c.m.find((x) => x[0] === key);
     if (!m) return;
     document.body.classList.remove("panel-open");
+    closeSpread();
     map.flyTo({ center: [m[1], m[2]], zoom: Math.max(map.getZoom(), 14), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 800 });
     openPopup(key, [m[1], m[2]]);
   }

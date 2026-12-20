@@ -249,3 +249,24 @@ h1 { font-size: var(--text-xl); font-weight: var(--weight-strong); margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* Marcadores sobrepostos: leque que se abre ao clicar */
+.fan-hub { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-app); box-shadow: var(--shadow-1); pointer-events: none; }
+.fan-item { width: 0; height: 0; }
+.fan-btn {
+  position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; padding: 4px;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--bg-raised); border: 1px solid var(--border-hover); border-radius: 50%; box-shadow: var(--shadow-1);
+  animation: fan-out var(--motion-base) ease-out backwards; animation-delay: calc(var(--i) * 15ms);
+}
+.fan-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.fan-btn:hover, .fan-btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.fan-btn.done img { opacity: 0.4; }
+.fan-btn::after {
+  content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  padding: 2px 6px; white-space: nowrap; font-size: var(--text-xs); color: var(--text);
+  background: var(--bg-raised); border: 1px solid var(--border); box-shadow: var(--shadow-1); opacity: 0; pointer-events: none;
+}
+.fan-btn:hover::after, .fan-btn:focus-visible::after { opacity: 1; }
+@keyframes fan-out { from { transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1)) scale(0.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fan-btn { animation: none; } }
