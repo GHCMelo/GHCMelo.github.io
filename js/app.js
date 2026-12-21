@@ -25,6 +25,15 @@
   let searchIndex = []; // [chave, nome normalizado, categoria, marcador]
   let query = "", matchKeys = null; // chaves dos marcadores que batem com a busca (null = sem busca)
   const ITEM_LIMIT = 50;
+  // Itens que aparecem em vários pontos do mapa com o mesmo nome (a mesma revista, a mesma carta):
+  // marcar um marca todos. Categorias com nome genérico por item (contêineres, flamingos...) ficam de fora.
+  const TWIN_CATS = new Set(["native_reading_collectibles", "native_cards_hooker", "native_cards_amhero"]);
+  let twins = new Map(); // chave -> todas as chaves do mesmo item (inclui ela mesma)
+  const withTwins = (set) => {
+    const out = new Set(set);
+    for (const k of set) for (const x of twins.get(k) || []) out.add(x);
+    return out;
+  };
   const markerName = (c, m) => m[3] || c.mn || c.n;
 
   // ---------- Avisos ----------
@@ -45,7 +54,7 @@
     $("banner").hidden = true;
     $("list").innerHTML = `<p class="list-note">${esc(t("loadingData"))}</p>`;
     try {
-      const r = await fetch(`data/map.${lang}.json?v=20261220a`);
+      const r = await fetch(`data/map.${lang}.json?v=20261221a`);
       if (!r.ok) throw new Error(r.status);
       data = await r.json();
     } catch (e) {
@@ -59,6 +68,14 @@
       const cn = norm(c.n);
       for (const m of c.m) { markerCat.set(m[0], c); searchIndex.push([m[0], norm(markerName(c, m)), c, m, cn]); }
     }
+    for (const c of data.categories) {
+      if (!TWIN_CATS.has(c.k)) continue;
+      const byName = new Map();
+      for (const m of c.m) { if (!m[3]) continue; if (!byName.has(m[3])) byName.set(m[3], []); byName.get(m[3]).push(m[0]); }
+      for (const keys of byName.values()) if (keys.length > 1) for (const k of keys) twins.set(k, keys);
+    }
+    const expanded = withTwins(collected);
+    if (expanded.size !== collected.size) { collected = expanded; save(STORE.collected, [...collected]); }
     const saved = load(STORE.visible, null);
     visible = new Set(saved ? saved.filter((k) => catByKey.has(k)) : data.categories.filter((c) => c.c).map((c) => c.k));
     if (!storageOk) banner(t("storageOff"));
@@ -452,9 +469,13 @@
 
   function toggleCollected(key) {
     const has = collected.has(key);
-    has ? collected.delete(key) : collected.add(key);
+    const group = twins.get(key) || [key];
+    for (const k of group) {
+      has ? collected.delete(k) : collected.add(k);
+      map.setFeatureState({ source: "markers", id: k }, { collected: !has });
+    }
     save(STORE.collected, [...collected]);
-    map.setFeatureState({ source: "markers", id: key }, { collected: !has });
+    if (group.length > 1) toast(t(has ? "twinsOff" : "twinsOn", { n: fmt(group.length - 1) }));
     if (hideCollected) { applyFilter(); if (!has) popup?.remove(); }
     refreshCounts();
   }
@@ -477,6 +498,8 @@
   });
 
   function resetCollected(next) {
+    next = withTwins(next);
+    save(STORE.collected, [...next]);
     if (map.getSource("markers")) {
       for (const k of collected) if (markerCat.has(k)) map.setFeatureState({ source: "markers", id: k }, { collected: false });
       for (const k of next) if (markerCat.has(k)) map.setFeatureState({ source: "markers", id: k }, { collected: true });
@@ -524,7 +547,6 @@
   });
   $("import-dialog").addEventListener("close", () => {
     if ($("import-dialog").returnValue !== "confirm" || !pending) return;
-    save(STORE.collected, [...pending]);
     const here = [...pending].filter((k) => markerCat.get(k)?.c).length;
     resetCollected(pending);
     pending = null;
